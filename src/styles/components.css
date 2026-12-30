@@ -1,0 +1,428 @@
+/* Buttons */
+.btn-ta-primary {
+  background-color: var(--ta-brand);
+  border-color: var(--ta-brand);
+  color: #ffffff;
+  font-weight: 500;
+  border-radius: 6px;
+}
+
+.btn-ta-primary:hover,
+.btn-ta-primary:focus {
+  background-color: var(--ta-brand-hover);
+  border-color: var(--ta-brand-hover);
+  color: #ffffff;
+}
+
+.btn-ta-outline {
+  background-color: #ffffff;
+  border: 1px solid var(--ta-border-strong);
+  color: var(--ta-text-body);
+  font-weight: 500;
+  border-radius: 6px;
+}
+
+.btn-ta-outline:hover {
+  background-color: #f9fafb;
+  color: var(--ta-text);
+}
+
+.ta-icon-square-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--ta-border);
+  background: #ffffff;
+  color: var(--ta-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ta-icon-square-btn:hover {
+  background-color: #f2f4f7;
+}
+
+.ta-icon-circle-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 1px solid var(--ta-border);
+  background: #ffffff;
+  color: #475467;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ta-icon-circle-btn:hover {
+  background-color: #f2f4f7;
+}
+
+.ta-notif-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background-color: var(--ta-brand);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 600;
+  border: 2px solid #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ta-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background-color: var(--ta-brand);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ta-dropdown-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  background: #ffffff;
+  border: 1px solid var(--ta-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.12);
+  z-index: 1030;
+}
+
+/* Cards */
+.ta-card {
+  background-color: var(--ta-surface);
+  border: 1px solid #eef0f4;
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-card);
+}
+
+.ta-blue-action-card {
+  border: none;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, #216ef3 0%, #1455d1 100%);
+  color: #ffffff;
+  padding: 18px 16px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 108px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 6px 18px rgba(22, 98, 232, 0.22);
+}
+
+.ta-blue-action-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(22, 98, 232, 0.3);
+}
+
+.ta-blue-action-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.ta-meal-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 18px 20px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ta-meal-card:hover {
+  border-color: #c7d7fe;
+  box-shadow: 0 2px 8px rgba(70, 95, 255, 0.06);
+}
+
+.ta-dish-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.ta-today-row td {
+  background-color: #f5f8ff !important;
+}
+
+.ta-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background-color: #f2f4f7;
+  color: #344054;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Status Badges */
+.ta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.ta-pill-brand {
+  background-color: #eef2ff;
+  color: #3641f5;
+  box-shadow: inset 0 0 0 1px rgba(54, 65, 245, 0.2);
+}
+.ta-pill-success {
+  background-color: #ecfdf5;
+  color: #047857;
+  box-shadow: inset 0 0 0 1px rgba(4, 120, 87, 0.2);
+}
+.ta-pill-warning {
+  background-color: #fffbeb;
+  color: #b45309;
+  box-shadow: inset 0 0 0 1px rgba(180, 83, 9, 0.22);
+}
+.ta-pill-danger {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  box-shadow: inset 0 0 0 1px rgba(185, 28, 28, 0.2);
+}
+.ta-pill-neutral {
+  background-color: #f8fafc;
+  color: #475569;
+  box-shadow: inset 0 0 0 1px #e2e8f0;
+}
+
+/* Calendar */
+.ta-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  row-gap: 6px;
+  column-gap: 2px;
+}
+
+.ta-cal-day {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  margin: 0 auto;
+  border: none;
+  background: transparent;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #344054;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.ta-cal-day:hover:not(:disabled) {
+  background-color: #f2f4f7;
+  color: #101828;
+}
+
+.ta-cal-day.other-month {
+  color: #cbd5e1;
+}
+
+.ta-cal-day.is-today {
+  background-color: var(--ta-brand);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.ta-cal-day.is-today:hover {
+  background-color: var(--ta-brand-hover);
+  color: #ffffff;
+}
+
+.ta-cal-day.is-selected:not(.is-today) {
+  background-color: var(--ta-brand-soft);
+  color: var(--ta-brand);
+  font-weight: 600;
+}
+
+.ta-cal-dots {
+  position: absolute;
+  bottom: 2px;
+  display: flex;
+  gap: 2px;
+}
+
+.ta-cal-dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+}
+
+/* Schedule Rows */
+.ta-schedule-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--ta-border);
+  background-color: #ffffff;
+  border-radius: 6px;
+  padding: 18px 20px;
+  line-height: 1.6;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ta-schedule-item:hover {
+  background-color: #ffffff;
+  border-color: #9cb9ff;
+  box-shadow: 0 4px 14px rgba(70, 95, 255, 0.06);
+}
+
+/* Tables */
+.ta-table-wrap {
+  border: 1px solid var(--ta-border);
+  border-radius: 8px;
+  overflow-x: auto;
+  background: #ffffff;
+}
+
+.ta-table {
+  margin-bottom: 0;
+}
+
+.ta-table thead th {
+  background-color: #f9fafb;
+  border-bottom: 1px solid var(--ta-border);
+  color: var(--ta-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 14px 16px;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.ta-table tbody td {
+  padding: 14px 16px;
+  vertical-align: middle;
+  border-color: #f2f4f7;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.ta-weekly-cell {
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.ta-weekly-cell:hover {
+  background-color: #f2f7ff;
+}
+
+/* Modals */
+.ta-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(16, 24, 40, 0.5);
+  z-index: 1060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ta-modal-dialog {
+  background-color: #ffffff;
+  border: 1px solid var(--ta-border);
+  border-radius: 12px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow-modal);
+}
+
+@media (max-width: 767.98px) {
+  .ta-icon-square-btn,
+  .ta-icon-circle-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ta-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 0.8rem;
+  }
+
+  .ta-dropdown-panel {
+    max-width: calc(100vw - 24px);
+  }
+
+  .ta-card {
+    padding: 16px;
+  }
+
+  .ta-meal-card {
+    padding: 14px;
+  }
+
+  .ta-blue-action-card {
+    min-height: auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .ta-blue-action-icon {
+    margin-bottom: 0;
+  }
+
+  .ta-card h2 {
+    font-size: 1rem !important;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 400px) {
+  .ta-cal-day {
+    width: 32px;
+    height: 32px;
+    font-size: 0.75rem;
+  }
+}

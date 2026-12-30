@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap');
+
+* {
+  font-family: "Nunito Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: normal;
+  font-variation-settings: normal;
+}
+
+body {
+  font-family: "Nunito Sans", sans-serif;
+  background-color: var(--ta-bg);
+  color: var(--ta-text);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.6;
+  margin: 0;
+}
+
+h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6 {
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--ta-text);
+}
+
+p, li, td, th {
+  line-height: 1.6;
+}
+
+.ta-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.min-w-0 {
+  min-width: 0 !important;
+}
+
+/* Slim Scrollbar */
+.ta-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ta-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #d0d5dd;
+  border-radius: 9999px;
+}
+
+@media (max-width: 767.98px) {
+  body {
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+}

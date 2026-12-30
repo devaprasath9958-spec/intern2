@@ -1,0 +1,44 @@
+/* ==========================================================================
+   CodeSpark Design System Tokens (Master Reference: Food Management)
+   ========================================================================== */
+:root {
+  /* Brand & Surfaces */
+  --ta-brand: #1662e8;
+  --ta-brand-hover: #1152c7;
+  --ta-brand-soft: #ecf3ff;
+  --ta-bg: #f5f7fb;
+  --ta-surface: #ffffff;
+  --ta-border: #eaecf0;
+  --ta-border-strong: #d0d5dd;
+
+  /* Typography Colors */
+  --ta-text: #101828;
+  --ta-text-body: #344054;
+  --ta-text-muted: #667085;
+  --ta-text-subtle: #98a2b3;
+
+  /* Semantic Status */
+  --ta-success: #047857;
+  --ta-success-bg: #ecfdf5;
+  --ta-warning: #b45309;
+  --ta-warning-bg: #fffbeb;
+  --ta-danger: #b91c1c;
+  --ta-danger-bg: #fef2f2;
+
+  /* 4px Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Radii & Shadows */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --shadow-card: 0 2px 10px rgba(16, 24, 40, 0.03);
+  --shadow-modal: 0 20px 50px rgba(16, 24, 40, 0.2);
+}
