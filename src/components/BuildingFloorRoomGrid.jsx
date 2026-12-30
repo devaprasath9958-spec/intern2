@@ -76,20 +76,7 @@ export default function BuildingFloorRoomGrid({
           >
             {/* Building Header */}
             <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-              <div className="d-flex align-items-center gap-2">
-                <span
-                  className="d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0"
-                  style={{
-                    width: '32px',
-                    height: '32px',
-                    backgroundColor: '#eff4ff',
-                    color: '#1662e8',
-                  }}
-                >
-                  <Building2 size={16} />
-                </span>
-                <h2 className="h5 fw-bold mb-0 text-dark">{building.name}</h2>
-              </div>
+              <h2 className="h6 fw-semibold mb-0 text-dark">{building.name}</h2>
 
               {/* Responsive Room Type Filter Tabs */}
               <div
@@ -160,7 +147,6 @@ export default function BuildingFloorRoomGrid({
                         fontSize: '0.82rem',
                       }}
                     >
-                      <Layers size={13} className="me-1" />
                       {fl.label} ({floorRoomCount})
                     </button>
                   );
@@ -192,29 +178,18 @@ export default function BuildingFloorRoomGrid({
                   <button
                     type="button"
                     onClick={() => onAddRoom(building.id, activeFloorId)}
-                    className="w-100 h-100 d-flex flex-column align-items-center justify-content-center gap-2 p-4 text-dark rbm-hover-card"
+                    className="w-100 h-100 d-flex flex-column align-items-center justify-content-center gap-1 p-4 text-dark rbm-hover-card"
                     style={{
                       minHeight: '190px',
-                      border: '1.5px dashed #94a3b8',
+                      border: '1.5px dashed #cbd5e1',
                       borderRadius: '12px',
                       backgroundColor: '#fafbfc',
                     }}
                   >
-                    <span
-                      className="d-inline-flex align-items-center justify-content-center rounded-3"
-                      style={{
-                        width: '40px',
-                        height: '40px',
-                        backgroundColor: '#eff4ff',
-                        color: '#1662e8',
-                      }}
-                    >
-                      <DoorOpen size={20} />
-                    </span>
-                    <span className="fw-semibold" style={{ fontSize: '0.88rem' }}>
+                    <span className="fw-semibold text-primary" style={{ fontSize: '0.9rem' }}>
                       + Add Room
                     </span>
-                    <span className="text-muted" style={{ fontSize: '0.74rem' }}>
+                    <span className="text-muted" style={{ fontSize: '0.75rem' }}>
                       to {building.name}
                     </span>
                   </button>
@@ -245,22 +220,9 @@ export default function BuildingFloorRoomGrid({
                         {/* Top: Room No + Status Pill + Rent */}
                         <div>
                           <div className="d-flex align-items-center justify-content-between gap-2 mb-1">
-                            <div className="d-flex align-items-center gap-2 min-w-0">
-                              <span
-                                className="d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0"
-                                style={{
-                                  width: '28px',
-                                  height: '28px',
-                                  backgroundColor: '#eff4ff',
-                                  color: '#1662e8',
-                                }}
-                              >
-                                <DoorOpen size={14} />
-                              </span>
-                              <span className="fw-bold text-dark fs-6 text-truncate">
-                                Room {room.roomNumber}
-                              </span>
-                            </div>
+                            <span className="fw-bold text-dark fs-6 text-truncate">
+                              Room {room.roomNumber}
+                            </span>
 
                             <span
                               className="px-2 py-0 rounded-2 fw-bold ta-tabular flex-shrink-0"

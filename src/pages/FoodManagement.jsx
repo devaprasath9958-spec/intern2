@@ -475,7 +475,9 @@ export default function FoodManagement() {
       ? canManageFood
         ? 'Manage daily and weekly hostel meals.'
         : 'Check your hostel meals for today.'
-      : 'CodeSpark Smart Hostel Management System';
+      : activeNav === 'room-bed-management'
+        ? 'Manage hostel rooms, bed availability and student allocations.'
+        : 'CodeSpark Smart Hostel Management System';
 
   const isDashboardPage = activeNav === 'dashboard';
   const isFoodPage = activeNav === 'food-management';

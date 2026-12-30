@@ -102,7 +102,27 @@ export default function ManagerManagement({ onNotify }) {
           </button>
         }
       >
-        <DataTable columns={columns} rows={managers} />
+        <DataTable
+          columns={columns}
+          rows={managers}
+          renderMobileCard={(row) => (
+            <div className="p-3 rounded-3 border bg-white d-flex flex-column gap-2">
+              <div className="d-flex align-items-start justify-content-between gap-2">
+                <div>
+                  <div className="fw-semibold text-dark">{row.name}</div>
+                  <div className="text-muted" style={{ fontSize: '0.75rem' }}>
+                    {row.id} &bull; {row.role}
+                  </div>
+                </div>
+                <StatusBadge label={row.status} variant={row.status === 'Active' ? 'success' : 'neutral'} />
+              </div>
+              <div className="d-flex flex-wrap justify-content-between gap-2 small text-muted pt-1 border-top">
+                <span>{row.block}</span>
+                <span className="ta-tabular">{row.phone}</span>
+              </div>
+            </div>
+          )}
+        />
       </ContentCard>
 
       {modalOpen && (

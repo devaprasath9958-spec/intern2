@@ -12,7 +12,7 @@ export default function NotificationsPage({ notifications = [], unreadCount, onM
       title="Notifications"
       subtitle="Stay updated on food menus, fee reminders, and hostel operations."
       actions={
-        <div className="d-flex gap-2">
+        <div className="d-flex flex-wrap gap-2">
           <button
             type="button"
             className={`btn btn-sm ${filter === 'ALL' ? 'btn-ta-primary' : 'btn-ta-outline'}`}

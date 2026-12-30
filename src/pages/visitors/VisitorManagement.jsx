@@ -156,19 +156,21 @@ export default function VisitorManagement({ currentUser, onNotify }) {
         }
       >
         <div className="row g-2 mb-3">
-          <div className="col-sm-6 col-md-4">
-            <div className="position-relative">
-              <Search size={14} className="text-muted position-absolute" style={{ left: '10px', top: '10px' }} />
+          <div className="col-12 col-sm-6 col-md-4">
+            <div className="input-group input-group-sm">
+              <span className="input-group-text bg-white border-end-0 text-muted">
+                <Search size={14} />
+              </span>
               <input
-                type="text"
-                className="form-control form-control-sm ps-4"
+                type="search"
+                className="form-control border-start-0"
                 placeholder="Search visitor or student..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
           </div>
-          <div className="col-sm-6 col-md-3">
+          <div className="col-12 col-sm-6 col-md-3">
             <select className="form-select form-select-sm" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               <option value="ALL">All Statuses</option>
               <option value="Pending">Pending</option>
@@ -178,7 +180,52 @@ export default function VisitorManagement({ currentUser, onNotify }) {
           </div>
         </div>
 
-        <DataTable columns={columns} rows={visibleRows} emptyText="No visitor records found." />
+        <DataTable
+          columns={columns}
+          rows={visibleRows}
+          emptyText="No visitor records found."
+          renderMobileCard={(r) => {
+            const nowTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            return (
+              <div className="p-3 rounded-3 border bg-white d-flex flex-column gap-2">
+                <div className="d-flex align-items-start justify-content-between gap-2">
+                  <div>
+                    <div className="fw-semibold text-dark">{r.name}</div>
+                    <div className="text-muted" style={{ fontSize: '0.75rem' }}>
+                      {r.relation} &bull; Visiting {r.student} ({r.room})
+                    </div>
+                  </div>
+                  <StatusBadge
+                    label={r.status}
+                    variant={r.status === 'Checked In' ? 'success' : r.status === 'Pending' ? 'warning' : 'neutral'}
+                  />
+                </div>
+                <div className="d-flex justify-content-between small text-muted pt-1 border-top">
+                  <span>In: {r.checkIn || '—'}</span>
+                  <span>Out: {r.checkOut || '—'}</span>
+                </div>
+                {!isStudent && r.status === 'Pending' && (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-ta-primary w-100 mt-1"
+                    onClick={() => updateVisitor(r.id, { status: 'Checked In', checkIn: nowTime }, `${r.name} checked in.`)}
+                  >
+                    Approve &amp; Check In
+                  </button>
+                )}
+                {!isStudent && r.status === 'Checked In' && (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-ta-outline w-100 mt-1"
+                    onClick={() => updateVisitor(r.id, { status: 'Checked Out', checkOut: nowTime }, `${r.name} checked out.`)}
+                  >
+                    Check Out
+                  </button>
+                )}
+              </div>
+            );
+          }}
+        />
       </ContentCard>
 
       {modalOpen && (

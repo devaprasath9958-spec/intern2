@@ -575,7 +575,7 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
         </div>
 
         <div className="row g-2 align-items-center">
-          <div className="col-6 col-md-3">
+          <div className="col-12 col-sm-6 col-md-3">
             <select
               className="form-select form-select-sm"
               aria-label="Filter by Floor"
@@ -591,7 +591,7 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
             </select>
           </div>
 
-          <div className="col-6 col-md-3">
+          <div className="col-12 col-sm-6 col-md-3">
             <select
               className="form-select form-select-sm"
               aria-label="Filter by Room Type"
@@ -608,7 +608,7 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
           </div>
 
           {!isAdmin && (
-            <div className="col-6 col-md-2">
+            <div className="col-12 col-sm-6 col-md-2">
               <select
                 className="form-select form-select-sm"
                 aria-label="Filter by Bed Status"

@@ -6,28 +6,28 @@ export default function RoomSummaryCard({ totalRooms, totalBeds, occupiedBeds, a
       id: 'total-rooms',
       label: 'Total Rooms',
       value: totalRooms,
-      unit: 'rooms',
+      description: 'Configured hostel rooms',
       dotColor: '#1662e8',
     },
     {
       id: 'total-beds',
       label: 'Total Beds',
       value: totalBeds,
-      unit: 'beds',
+      description: 'Total hostel capacity',
       dotColor: '#1662e8',
     },
     {
       id: 'occupied-beds',
       label: 'Occupied Beds',
       value: occupiedBeds,
-      unit: 'assigned',
+      description: 'Assigned to students',
       dotColor: '#f59e0b',
     },
     {
       id: 'available-beds',
       label: 'Available Beds',
       value: availableBeds,
-      unit: 'ready',
+      description: 'Ready for allocation',
       dotColor: '#16a34a',
     },
   ];
@@ -53,16 +53,14 @@ export default function RoomSummaryCard({ totalRooms, totalBeds, occupiedBeds, a
               />
               <span className="text-truncate">{m.label}</span>
             </div>
-            <div className="d-flex align-items-baseline gap-1 flex-wrap">
-              <span
-                className="fs-4 fw-bold text-dark ta-tabular"
-                style={{ letterSpacing: '-0.02em' }}
-              >
-                {m.value}
-              </span>
-              <span className="text-muted" style={{ fontSize: '0.74rem' }}>
-                {m.unit}
-              </span>
+            <div
+              className="fs-4 fw-bold text-dark ta-tabular mb-1"
+              style={{ letterSpacing: '-0.02em', lineHeight: 1.15 }}
+            >
+              {m.value}
+            </div>
+            <div className="text-muted text-truncate" style={{ fontSize: '0.73rem' }}>
+              {m.description}
             </div>
           </div>
         </div>

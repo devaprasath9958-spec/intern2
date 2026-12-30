@@ -1,47 +1,47 @@
 import React from 'react';
-import { BedDouble } from 'lucide-react';
+import { BedDouble, Eye, UserPlus } from 'lucide-react';
 import { BED_STATUS } from '../data/roomBedData';
 
 const STATUS_STYLES = {
   [BED_STATUS.AVAILABLE]: {
-    bar: '#16a34a',
-    icon: '#16a34a',
     dot: '#16a34a',
-    subText: '#15803d',
+    pillBg: '#ecfdf3',
+    pillColor: '#067647',
+    pillBorder: '#abefc6',
   },
   [BED_STATUS.OCCUPIED]: {
-    bar: '#1662e8',
-    icon: '#1662e8',
     dot: '#1662e8',
-    subText: '#1d4ed8',
+    pillBg: '#eff4ff',
+    pillColor: '#1662e8',
+    pillBorder: '#b2ccff',
   },
   [BED_STATUS.RESERVED]: {
-    bar: '#f59e0b',
-    icon: '#d97706',
     dot: '#f59e0b',
-    subText: '#b45309',
+    pillBg: '#fffaeb',
+    pillColor: '#b54708',
+    pillBorder: '#fedf89',
   },
   [BED_STATUS.MAINTENANCE]: {
-    bar: '#ef4444',
-    icon: '#dc2626',
     dot: '#ef4444',
-    subText: '#b91c1c',
+    pillBg: '#fef3f2',
+    pillColor: '#b42318',
+    pillBorder: '#fecdca',
   },
 };
 
 function getRoomStatusBadge(roomBeds) {
   if (roomBeds.length === 0) {
-    return { label: 'No Beds', bg: '#f1f5f9', color: '#475467' };
+    return { label: 'No Beds', className: 'ta-pill ta-pill-neutral' };
   }
   const occupied = roomBeds.filter((b) => b.status === BED_STATUS.OCCUPIED).length;
   const available = roomBeds.filter((b) => b.status === BED_STATUS.AVAILABLE).length;
   if (available === roomBeds.length) {
-    return { label: 'Available', bg: '#dcfce7', color: '#15803d' };
+    return { label: 'Available', className: 'ta-pill ta-pill-success' };
   }
   if (occupied === roomBeds.length) {
-    return { label: 'Full', bg: '#dbeafe', color: '#1d4ed8' };
+    return { label: 'Full', className: 'ta-pill ta-pill-brand' };
   }
-  return { label: 'Partly Occupied', bg: '#ffedd5', color: '#9a3412' };
+  return { label: 'Partly Occupied', className: 'ta-pill ta-pill-warning' };
 }
 
 export default function BedAvailabilityGrid({
@@ -63,7 +63,7 @@ export default function BedAvailabilityGrid({
       if (!groups.has(key)) {
         groups.set(key, {
           key,
-          title: `${building} — ${floor}`,
+          title: `${building} – ${floor}`,
           rooms: [],
         });
       }
@@ -73,19 +73,17 @@ export default function BedAvailabilityGrid({
   }, [rooms, buildingsMap, floorsMap]);
 
   return (
-    <section className="ta-card h-100 d-flex flex-column" aria-label="Bed Availability Map">
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <section className="ta-card d-flex flex-column" aria-label="Room Availability">
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
         <div>
-          <h2 className="h6 fw-semibold mb-0 text-dark">Bed Availability Map</h2>
-          <p className="text-muted small mb-0">
-            Click any bed card to allocate, transfer, check out, or update maintenance status.
-          </p>
+          <h2 className="h6 fw-semibold mb-1 text-dark">Room Availability</h2>
+          <p className="text-muted small mb-0">View rooms and check available beds.</p>
         </div>
 
         {/* Status Legend */}
-        <div className="d-flex flex-wrap align-items-center gap-3" style={{ fontSize: '0.75rem' }}>
+        <div className="d-flex flex-wrap align-items-center gap-3" style={{ fontSize: '0.76rem' }}>
           {Object.entries(STATUS_STYLES).map(([status, st]) => (
-            <span key={status} className="d-inline-flex align-items-center gap-1 text-muted">
+            <span key={status} className="d-inline-flex align-items-center gap-1 text-muted fw-medium">
               <span
                 style={{
                   width: '8px',
@@ -114,38 +112,21 @@ export default function BedAvailabilityGrid({
 
             return (
               <div key={group.key}>
+                {/* Block & Floor Heading */}
                 <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
                   <div className="d-flex align-items-center gap-2">
-                    <span
-                      style={{
-                        width: '4px',
-                        height: '18px',
-                        borderRadius: '4px',
-                        backgroundColor: '#1662e8',
-                        display: 'inline-block',
-                      }}
-                    />
-                    <span className="fw-bold text-dark small">{group.title}</span>
-                    <span className="badge rounded-pill text-bg-light border text-muted">
+                    <h3 className="h6 fw-semibold text-dark mb-0">{group.title}</h3>
+                    <span className="ta-pill ta-pill-neutral">
                       {group.rooms.length} {group.rooms.length === 1 ? 'Room' : 'Rooms'}
                     </span>
                   </div>
-                  <div className="d-flex align-items-center gap-2" style={{ fontSize: '0.73rem' }}>
-                    <span
-                      className="px-2 py-0 rounded-pill fw-semibold"
-                      style={{ backgroundColor: '#dcfce7', color: '#15803d', lineHeight: '20px' }}
-                    >
-                      {floorAvail} Available
-                    </span>
-                    <span
-                      className="px-2 py-0 rounded-pill fw-semibold"
-                      style={{ backgroundColor: '#dbeafe', color: '#1d4ed8', lineHeight: '20px' }}
-                    >
-                      {floorOcc} Occupied
-                    </span>
+                  <div className="d-flex align-items-center gap-2">
+                    <span className="ta-pill ta-pill-success">{floorAvail} Available</span>
+                    <span className="ta-pill ta-pill-brand">{floorOcc} Occupied</span>
                   </div>
                 </div>
 
+                {/* Responsive Room Cards Grid: 3 cols wide desktop, 2 cols tablet/laptop, 1 col mobile */}
                 <div className="row g-3">
                   {group.rooms.map((room) => {
                     const roomBeds = bedsByRoom[room.id] || [];
@@ -154,119 +135,119 @@ export default function BedAvailabilityGrid({
                     const availInRoom = roomBeds.filter((b) => b.status === BED_STATUS.AVAILABLE).length;
                     const buildingName = buildingsMap[room.buildingId]?.name || 'Block';
                     const floorName = floorsMap[room.floorId]?.label || 'Floor';
+                    const primaryBed = roomBeds[0] || null;
 
                     return (
                       <div key={room.id} className="col-12 col-md-6 col-xl-4">
-                        <div
-                          className="rbm-hover-card p-3 rounded-3 h-100 d-flex flex-column justify-content-between gap-3 bg-white"
+                        <article
+                          className="p-3 rounded-3 h-100 d-flex flex-column justify-content-between gap-3 bg-white"
                           style={{
-                            border: '1px solid #e2e8f0',
-                            boxShadow: '0 2px 10px rgba(15, 23, 42, 0.04)',
+                            border: '1px solid #eef0f4',
+                            boxShadow: '0 2px 8px rgba(16, 24, 40, 0.03)',
                           }}
                         >
-                          {/* Header: Room No + Location/Type + Status Pill */}
-                          <div className="d-flex flex-wrap align-items-start justify-content-between gap-2 pb-2 border-bottom">
-                            <div className="min-w-0">
-                              <h3 className="h6 fw-bold text-dark mb-1">
-                                Room {room.roomNumber}
-                              </h3>
-                              <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                                {buildingName} &bull; {floorName} &bull; {room.roomType}
-                              </div>
-                            </div>
-                            <span
-                              className="px-2 py-0 rounded-pill fw-semibold flex-shrink-0"
-                              style={{
-                                fontSize: '0.72rem',
-                                lineHeight: '22px',
-                                backgroundColor: badge.bg,
-                                color: badge.color,
-                              }}
-                            >
-                              {badge.label}
-                            </span>
-                          </div>
-
-                          {/* Bed Availability Header + Segmented Status Bar */}
+                          {/* Room Header */}
                           <div>
-                            <div className="d-flex align-items-center justify-content-between mb-2">
-                              <span className="small fw-bold text-dark">Bed availability</span>
-                              <span className="text-muted ta-tabular" style={{ fontSize: '0.75rem' }}>
-                                {occInRoom} / {roomBeds.length} occupied
+                            <div className="d-flex align-items-start justify-content-between gap-2 mb-1">
+                              <div className="min-w-0">
+                                <h4 className="fw-semibold text-dark mb-0" style={{ fontSize: '1rem' }}>
+                                  Room {room.roomNumber}
+                                </h4>
+                                <div className="text-muted mt-1" style={{ fontSize: '0.78rem' }}>
+                                  {buildingName} &bull; {floorName} &bull; {room.roomType}
+                                </div>
+                              </div>
+                              <span className={`${badge.className} flex-shrink-0`}>
+                                {badge.label}
                               </span>
                             </div>
 
-                            {/* Segmented Bar: 1 colored segment per bed */}
-                            <div className="d-flex gap-1 mb-3">
-                              {roomBeds.map((bed) => {
-                                const st = STATUS_STYLES[bed.status] || STATUS_STYLES[BED_STATUS.AVAILABLE];
-                                return (
-                                  <div
-                                    key={`seg-${bed.id}`}
-                                    title={`Bed ${bed.bedNumber}: ${bed.status}`}
-                                    style={{
-                                      flex: 1,
-                                      height: '5px',
-                                      borderRadius: '9999px',
-                                      backgroundColor: st.bar,
-                                    }}
-                                  />
-                                );
-                              })}
+                            {/* Occupancy Count */}
+                            <div
+                              className="d-flex align-items-center justify-content-between mt-3 mb-2 pt-2 border-top"
+                              style={{ fontSize: '0.8rem' }}
+                            >
+                              <span className="fw-semibold text-dark ta-tabular">
+                                {occInRoom} / {roomBeds.length} Beds Occupied
+                              </span>
+                              <span className="text-muted ta-tabular">
+                                {availInRoom} available
+                              </span>
                             </div>
 
-                            {/* 2-Column Bed Sub-Cards */}
-                            <div className="row g-2">
+                            {/* Clean Bed List */}
+                            <div className="d-flex flex-column gap-2">
                               {roomBeds.map((bed) => {
                                 const st = STATUS_STYLES[bed.status] || STATUS_STYLES[BED_STATUS.AVAILABLE];
                                 const student = bed.studentId ? studentsMap[bed.studentId] : null;
-                                const subLabel = student
-                                  ? `${student.name.split(' ')[0]} · Occupied`
+                                const statusLabel = student
+                                  ? `Occupied – ${student.name}`
                                   : bed.status;
 
                                 return (
-                                  <div key={bed.id} className="col-6">
-                                    <button
-                                      type="button"
-                                      onClick={canAllocateBeds ? () => onSelectBed(bed, room) : undefined}
-                                      className="w-100 text-start p-2 rounded-3 rbm-bed-tile border-0"
+                                  <button
+                                    key={bed.id}
+                                    type="button"
+                                    onClick={canAllocateBeds ? () => onSelectBed(bed, room) : undefined}
+                                    className="w-100 text-start px-3 py-2 rounded-3 d-flex align-items-center justify-content-between gap-2"
+                                    style={{
+                                      backgroundColor: '#f8fafc',
+                                      border: '1px solid #eef0f4',
+                                      cursor: canAllocateBeds ? 'pointer' : 'default',
+                                      minHeight: '40px',
+                                    }}
+                                  >
+                                    <span className="d-flex align-items-center gap-2 min-w-0">
+                                      <BedDouble size={15} style={{ color: st.dot, flexShrink: 0 }} />
+                                      <span className="fw-semibold text-dark flex-shrink-0" style={{ fontSize: '0.84rem' }}>
+                                        Bed {bed.bedNumber}
+                                      </span>
+                                    </span>
+
+                                    <span
+                                      className="px-2 py-0 rounded-pill fw-semibold text-truncate"
                                       style={{
-                                        backgroundColor: '#f3f5f8',
-                                        cursor: canAllocateBeds ? 'pointer' : 'default',
+                                        fontSize: '0.73rem',
+                                        lineHeight: '22px',
+                                        maxWidth: '62%',
+                                        backgroundColor: st.pillBg,
+                                        color: st.pillColor,
+                                        border: `1px solid ${st.pillBorder}`,
                                       }}
                                     >
-                                      <div className="d-flex align-items-center gap-1 mb-1">
-                                        <BedDouble size={15} style={{ color: st.icon, flexShrink: 0 }} />
-                                        <span className="fw-bold text-dark" style={{ fontSize: '0.84rem' }}>
-                                          Bed {bed.bedNumber}
-                                        </span>
-                                      </div>
-                                      <div
-                                        className="text-truncate"
-                                        style={{
-                                          fontSize: '0.72rem',
-                                          color: student ? '#475467' : st.subText,
-                                          fontWeight: 500,
-                                        }}
-                                      >
-                                        {subLabel}
-                                      </div>
-                                    </button>
-                                  </div>
+                                      {statusLabel}
+                                    </span>
+                                  </button>
                                 );
                               })}
                             </div>
                           </div>
 
-                          {/* Footer: Facilities */}
-                          <div className="pt-2 border-top">
-                            <span className="text-muted d-block" style={{ fontSize: '0.73rem' }}>
-                              {(room.facilities || []).length > 0
-                                ? room.facilities.join(' · ')
-                                : 'Standard amenities'}
-                            </span>
-                          </div>
-                        </div>
+                          {/* Card Footer Actions */}
+                          {canAllocateBeds && (
+                            <div className="d-flex align-items-center gap-2 pt-2 border-top">
+                              <button
+                                type="button"
+                                disabled={!primaryBed}
+                                onClick={() => primaryBed && onSelectBed(primaryBed, room)}
+                                className="btn btn-ta-outline btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1"
+                                style={{ minHeight: '36px' }}
+                              >
+                                <Eye size={14} /> View Details
+                              </button>
+                              {availInRoom > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => onAllocateRoom(room)}
+                                  className="btn btn-ta-primary btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1"
+                                  style={{ minHeight: '36px' }}
+                                >
+                                  <UserPlus size={14} /> Allocate Bed
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </article>
                       </div>
                     );
                   })}

@@ -117,7 +117,7 @@ export default function ExpenseManagement({ onNotify }) {
         title="Expense Records"
         subtitle="Track all hostel purchases including Food Management provisions."
         actions={
-          <div className="d-flex gap-2">
+          <div className="d-flex flex-wrap gap-2">
             <select className="form-select form-select-sm" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
               <option value="ALL">All Categories</option>
               <option value="Food">Food</option>
@@ -131,7 +131,27 @@ export default function ExpenseManagement({ onNotify }) {
           </div>
         }
       >
-        <DataTable columns={columns} rows={filtered} />
+        <DataTable
+          columns={columns}
+          rows={filtered}
+          renderMobileCard={(row) => (
+            <div className="p-3 rounded-3 border bg-white d-flex flex-column gap-2">
+              <div className="d-flex align-items-start justify-content-between gap-2">
+                <div>
+                  <div className="fw-semibold text-dark">{row.title}</div>
+                  <div className="text-muted" style={{ fontSize: '0.75rem' }}>
+                    {row.category} &bull; {row.date}
+                  </div>
+                </div>
+                <StatusBadge label={row.status} variant={row.status === 'Approved' ? 'success' : 'warning'} />
+              </div>
+              <div className="d-flex justify-content-between align-items-center pt-1 border-top">
+                <span className="text-muted small">{row.vendor}</span>
+                <span className="fw-bold text-dark ta-tabular">₹{Number(row.amount).toLocaleString('en-IN')}</span>
+              </div>
+            </div>
+          )}
+        />
       </ContentCard>
 
       {modalOpen && (
