@@ -1,26 +1,47 @@
 import React, { useState } from 'react';
-import { Plus, DoorOpen, Layers, Building2, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, BedDouble } from 'lucide-react';
 import { BED_STATUS } from '../data/roomBedData';
 
-const BED_CHIP_STYLES = {
-  [BED_STATUS.AVAILABLE]: { bg: '#16a34a', border: '#15803d', color: '#ffffff' },
-  [BED_STATUS.OCCUPIED]: { bg: '#1662e8', border: '#1152c7', color: '#ffffff' },
-  [BED_STATUS.RESERVED]: { bg: '#f59e0b', border: '#d97706', color: '#ffffff' },
-  [BED_STATUS.MAINTENANCE]: { bg: '#ef4444', border: '#dc2626', color: '#ffffff' },
+const STATUS_STYLES = {
+  [BED_STATUS.AVAILABLE]: {
+    dot: '#16a34a',
+    pillBg: '#ecfdf3',
+    pillColor: '#067647',
+    pillBorder: '#abefc6',
+  },
+  [BED_STATUS.OCCUPIED]: {
+    dot: '#1662e8',
+    pillBg: '#eff4ff',
+    pillColor: '#1662e8',
+    pillBorder: '#b2ccff',
+  },
+  [BED_STATUS.RESERVED]: {
+    dot: '#f59e0b',
+    pillBg: '#fffaeb',
+    pillColor: '#b54708',
+    pillBorder: '#fedf89',
+  },
+  [BED_STATUS.MAINTENANCE]: {
+    dot: '#ef4444',
+    pillBg: '#fef3f2',
+    pillColor: '#b42318',
+    pillBorder: '#fecdca',
+  },
 };
 
-function getRoomAccent(roomBeds) {
+function getRoomStatusBadge(roomBeds) {
   if (roomBeds.length === 0) {
-    return { bg: '#f1f5f9', color: '#475467', label: '0 Beds' };
+    return { label: 'No Beds', className: 'ta-pill ta-pill-neutral' };
   }
   const occ = roomBeds.filter((b) => b.status === BED_STATUS.OCCUPIED).length;
+  const avail = roomBeds.filter((b) => b.status === BED_STATUS.AVAILABLE).length;
+  if (avail === roomBeds.length) {
+    return { label: 'Available', className: 'ta-pill ta-pill-success' };
+  }
   if (occ === roomBeds.length) {
-    return { bg: '#eff4ff', color: '#1662e8', label: `Filled • ${occ}/${roomBeds.length}` };
+    return { label: 'Full', className: 'ta-pill ta-pill-brand' };
   }
-  if (occ > 0) {
-    return { bg: '#fef3c7', color: '#b45309', label: `Partial • ${occ}/${roomBeds.length}` };
-  }
-  return { bg: '#dcfce7', color: '#15803d', label: `Empty • 0/${roomBeds.length}` };
+  return { label: 'Partly Occupied', className: 'ta-pill ta-pill-warning' };
 }
 
 export default function BuildingFloorRoomGrid({
@@ -28,6 +49,7 @@ export default function BuildingFloorRoomGrid({
   floors,
   rooms,
   bedsByRoom,
+  studentsMap = {},
   canManageRooms,
   onAddRoom,
   onAddFloor,
@@ -59,6 +81,7 @@ export default function BuildingFloorRoomGrid({
             ? selectedFloorByBuilding[building.id]
             : bFloors[0]?.id;
 
+        const activeFloor = bFloors.find((f) => f.id === activeFloorId);
         const activeType = selectedTypeByBuilding[building.id] || 'all';
 
         const floorRooms = rooms.filter((r) => {
@@ -76,7 +99,10 @@ export default function BuildingFloorRoomGrid({
           >
             {/* Building Header */}
             <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-              <h2 className="h6 fw-semibold mb-0 text-dark">{building.name}</h2>
+              <div>
+                <h2 className="h6 fw-semibold mb-0 text-dark">{building.name}</h2>
+                <p className="text-muted small mb-0">View rooms, bed occupancy, and manage configuration.</p>
+              </div>
 
               {/* Responsive Room Type Filter Tabs */}
               <div
@@ -114,7 +140,7 @@ export default function BuildingFloorRoomGrid({
 
             {/* Floor Tabs Strip + Add Floor */}
             <div
-              className="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 rounded-3 mb-3"
+              className="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 rounded-3 mb-4"
               style={{ backgroundColor: '#fafbfc', border: '1px solid var(--ta-border)' }}
             >
               <div className="d-flex flex-wrap align-items-center gap-1" role="tablist">
@@ -171,26 +197,26 @@ export default function BuildingFloorRoomGrid({
               )}
             </div>
 
-            {/* Responsive Room Tiles Grid */}
+            {/* Responsive Room Cards Grid (matching Manager layout) */}
             <div className="row g-3">
               {canManageRooms && (
-                <div className="col-12 col-sm-6 col-lg-4 col-xl-3">
+                <div className="col-12 col-md-6 col-xl-4">
                   <button
                     type="button"
                     onClick={() => onAddRoom(building.id, activeFloorId)}
                     className="w-100 h-100 d-flex flex-column align-items-center justify-content-center gap-1 p-4 text-dark rbm-hover-card"
                     style={{
-                      minHeight: '190px',
+                      minHeight: '220px',
                       border: '1.5px dashed #cbd5e1',
                       borderRadius: '12px',
                       backgroundColor: '#fafbfc',
                     }}
                   >
-                    <span className="fw-semibold text-primary" style={{ fontSize: '0.9rem' }}>
+                    <span className="fw-semibold text-primary" style={{ fontSize: '0.92rem' }}>
                       + Add Room
                     </span>
-                    <span className="text-muted" style={{ fontSize: '0.75rem' }}>
-                      to {building.name}
+                    <span className="text-muted" style={{ fontSize: '0.76rem' }}>
+                      to {building.name} {activeFloor ? `| ${activeFloor.label}` : ''}
                     </span>
                   </button>
                 </div>
@@ -203,107 +229,105 @@ export default function BuildingFloorRoomGrid({
               ) : (
                 floorRooms.map((room) => {
                   const roomBeds = bedsByRoom[room.id] || [];
-                  const accent = getRoomAccent(roomBeds);
-                  const hasOccupied = roomBeds.some((b) => b.status === BED_STATUS.OCCUPIED);
+                  const badge = getRoomStatusBadge(roomBeds);
+                  const occInRoom = roomBeds.filter((b) => b.status === BED_STATUS.OCCUPIED).length;
+                  const availInRoom = roomBeds.filter((b) => b.status === BED_STATUS.AVAILABLE).length;
+                  const hasOccupied = occInRoom > 0;
 
                   return (
-                    <div key={room.id} className="col-12 col-sm-6 col-lg-4 col-xl-3">
-                      <div
-                        className="w-100 h-100 d-flex flex-column justify-content-between gap-2 p-3 bg-white rbm-hover-card"
+                    <div key={room.id} className="col-12 col-md-6 col-xl-4">
+                      <article
+                        className="p-3 rounded-3 h-100 d-flex flex-column justify-content-between gap-3 bg-white"
                         style={{
-                          minHeight: '190px',
-                          border: '1px solid #e2e8f0',
-                          borderRadius: '12px',
-                          boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
+                          border: '1px solid #eef0f4',
+                          boxShadow: '0 2px 8px rgba(16, 24, 40, 0.03)',
                         }}
                       >
-                        {/* Top: Room No + Status Pill + Rent */}
                         <div>
-                          <div className="d-flex align-items-center justify-content-between gap-2 mb-1">
-                            <span className="fw-bold text-dark fs-6 text-truncate">
-                              Room {room.roomNumber}
-                            </span>
+                          {/* Room Header */}
+                          <div className="d-flex align-items-start justify-content-between gap-2 mb-1">
+                            <div className="min-w-0">
+                              <h3 className="fw-semibold text-dark mb-0" style={{ fontSize: '1rem' }}>
+                                Room {room.roomNumber}
+                              </h3>
+                              <div className="text-muted mt-1" style={{ fontSize: '0.78rem' }}>
+                                {building.name} | {activeFloor?.label || 'Floor'} | {room.roomType}
+                              </div>
+                            </div>
+                            <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+                              <span className={badge.className}>{badge.label}</span>
+                              <span className="text-muted fw-semibold ta-tabular" style={{ fontSize: '0.73rem' }}>
+                                ₹{Number(room.monthlyRent).toLocaleString('en-IN')}/mo
+                              </span>
+                            </div>
+                          </div>
 
-                            <span
-                              className="px-2 py-0 rounded-2 fw-bold ta-tabular flex-shrink-0"
-                              style={{
-                                backgroundColor: '#ecfdf3',
-                                color: '#15803d',
-                                fontSize: '0.76rem',
-                                lineHeight: '22px',
-                              }}
-                            >
-                              ₹{Number(room.monthlyRent).toLocaleString('en-IN')}/mo
+                          {/* Occupancy Summary */}
+                          <div
+                            className="d-flex align-items-center justify-content-between mt-3 mb-2 pt-2 border-top"
+                            style={{ fontSize: '0.8rem' }}
+                          >
+                            <span className="fw-semibold text-dark ta-tabular">
+                              {occInRoom} / {roomBeds.length} Beds Occupied
+                            </span>
+                            <span className="text-muted ta-tabular">
+                              {availInRoom} available
                             </span>
                           </div>
 
-                          <div className="d-flex align-items-center justify-content-between gap-2 mt-1">
-                            <span className="small fw-semibold text-dark">{room.roomType}</span>
-                            <span
-                              className="px-2 py-0 rounded-pill fw-semibold text-nowrap"
-                              style={{
-                                fontSize: '0.68rem',
-                                lineHeight: '20px',
-                                backgroundColor: accent.bg,
-                                color: accent.color,
-                              }}
-                            >
-                              {accent.label}
-                            </span>
+                          {/* Clean Bed List (same understandable format as Manager) */}
+                          <div className="d-flex flex-column gap-2">
+                            {roomBeds.map((bed) => {
+                              const st = STATUS_STYLES[bed.status] || STATUS_STYLES[BED_STATUS.AVAILABLE];
+                              const student = bed.studentId ? studentsMap[bed.studentId] : null;
+                              const statusLabel = student
+                                ? `Occupied – ${student.name}`
+                                : bed.status;
+
+                              return (
+                                <div
+                                  key={bed.id}
+                                  className="w-100 px-3 py-2 rounded-3 d-flex align-items-center justify-content-between gap-2"
+                                  style={{
+                                    backgroundColor: '#f8fafc',
+                                    border: '1px solid #eef0f4',
+                                    minHeight: '40px',
+                                  }}
+                                >
+                                  <span className="d-flex align-items-center gap-2 min-w-0">
+                                    <BedDouble size={15} style={{ color: st.dot, flexShrink: 0 }} />
+                                    <span className="fw-semibold text-dark flex-shrink-0" style={{ fontSize: '0.84rem' }}>
+                                      Bed {bed.bedNumber}
+                                    </span>
+                                  </span>
+
+                                  <span
+                                    className="px-2 py-0 rounded-pill fw-semibold text-truncate"
+                                    style={{
+                                      fontSize: '0.73rem',
+                                      lineHeight: '22px',
+                                      maxWidth: '62%',
+                                      backgroundColor: st.pillBg,
+                                      color: st.pillColor,
+                                      border: `1px solid ${st.pillBorder}`,
+                                    }}
+                                  >
+                                    {statusLabel}
+                                  </span>
+                                </div>
+                              );
+                            })}
                           </div>
-                        </div>
-
-                        {/* Facilities */}
-                        <div className="d-flex flex-wrap gap-1">
-                          {(room.facilities || []).length > 0 ? (
-                            room.facilities.map((fac) => (
-                              <span
-                                key={fac}
-                                className="px-2 py-0 rounded-2 bg-light border text-muted text-nowrap"
-                                style={{ fontSize: '0.68rem', lineHeight: '19px' }}
-                              >
-                                {fac}
-                              </span>
-                            ))
-                          ) : (
-                            <span className="text-muted" style={{ fontSize: '0.7rem' }}>
-                              Standard
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Live Bed Status Chips */}
-                        <div className="d-flex flex-wrap gap-1">
-                          {roomBeds.map((bed) => {
-                            const st = BED_CHIP_STYLES[bed.status] || BED_CHIP_STYLES[BED_STATUS.AVAILABLE];
-                            return (
-                              <span
-                                key={bed.id}
-                                title={`Bed ${bed.bedNumber} — ${bed.status}`}
-                                className="px-2 py-0 fw-semibold d-inline-block"
-                                style={{
-                                  backgroundColor: st.bg,
-                                  border: `1px solid ${st.border}`,
-                                  color: st.color,
-                                  fontSize: '0.72rem',
-                                  lineHeight: '21px',
-                                  borderRadius: '5px',
-                                }}
-                              >
-                                B{bed.bedNumber}
-                              </span>
-                            );
-                          })}
                         </div>
 
                         {/* Actions Footer */}
                         {canManageRooms && (
-                          <div className="d-flex align-items-center justify-content-end gap-2 pt-2 border-top">
+                          <div className="d-flex align-items-center gap-2 pt-2 border-top">
                             <button
                               type="button"
                               onClick={() => onSelectRoom(room)}
-                              className="btn btn-sm btn-ta-outline flex-grow-1 py-1 d-inline-flex align-items-center justify-content-center gap-1"
-                              style={{ fontSize: '0.76rem' }}
+                              className="btn btn-sm btn-ta-outline flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1"
+                              style={{ minHeight: '36px' }}
                             >
                               <Pencil size={13} />
                               <span>Edit</span>
@@ -316,17 +340,17 @@ export default function BuildingFloorRoomGrid({
                                   ? 'Cannot delete room with occupied beds'
                                   : 'Delete room'
                               }
-                              className={`btn btn-sm btn-ta-outline flex-grow-1 py-1 text-danger d-inline-flex align-items-center justify-content-center gap-1 ${
+                              className={`btn btn-sm btn-ta-outline flex-grow-1 text-danger d-inline-flex align-items-center justify-content-center gap-1 ${
                                 hasOccupied ? 'opacity-50' : ''
                               }`}
-                              style={{ fontSize: '0.76rem' }}
+                              style={{ minHeight: '36px' }}
                             >
                               <Trash2 size={13} />
                               <span>Delete</span>
                             </button>
                           </div>
                         )}
-                      </div>
+                      </article>
                     </div>
                   );
                 })

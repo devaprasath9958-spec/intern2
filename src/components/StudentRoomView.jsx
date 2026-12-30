@@ -16,12 +16,12 @@ const BLOCK_WARDENS = {
   'blk-a': {
     name: 'Arjun Mehta',
     phone: '+91 98400 11223',
-    office: 'Block A • Ground Floor Warden Office',
+    office: 'Block A | Ground Floor Warden Office',
   },
   'blk-b': {
     name: 'Suresh Kumar',
     phone: '+91 98400 44556',
-    office: 'Block B • Ground Floor Lobby',
+    office: 'Block B | Ground Floor Lobby',
   },
 };
 
@@ -109,7 +109,7 @@ export default function StudentRoomView({
     },
     {
       label: 'Floor & Bed',
-      value: `${floor?.label || 'Floor 1'} • Bed ${allocatedBed.bedNumber}`,
+      value: `${floor?.label || 'Floor 1'} | Bed ${allocatedBed.bedNumber}`,
       sub: `Capacity: ${room.capacity} beds`,
       dotColor: '#16a34a',
     },
@@ -126,24 +126,16 @@ export default function StudentRoomView({
       {/* Allocation Summary Banner */}
       <section className="ta-card" aria-label="Allocated Room Summary">
         <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-          <div className="d-flex align-items-center gap-3">
-            <div
-              className="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
-              style={{ width: '44px', height: '44px', backgroundColor: 'var(--ta-brand-soft)', color: 'var(--ta-brand)' }}
-            >
-              <CheckCircle2 size={22} />
+          <div>
+            <div className="d-flex align-items-center gap-2 mb-2">
+              <span className="ta-pill ta-pill-success">Active Room Allocation</span>
             </div>
-            <div>
-              <div className="d-flex align-items-center gap-2 mb-1">
-                <span className="ta-pill ta-pill-green">Active Room Allocation</span>
-              </div>
-              <h2 className="h6 fw-bold mb-0 text-dark">
-                Room {room.roomNumber} &bull; Bed {allocatedBed.bedNumber} — {matchedStudent?.name}
-              </h2>
-              <p className="text-muted small mb-0">
-                {matchedStudent?.studentCode} &bull; {matchedStudent?.course}
-              </p>
-            </div>
+            <h2 className="h6 fw-bold mb-1 text-dark">
+              Room {room.roomNumber} | Bed {allocatedBed.bedNumber} — {matchedStudent?.name}
+            </h2>
+            <p className="text-muted small mb-0">
+              {matchedStudent?.studentCode} | {matchedStudent?.course}
+            </p>
           </div>
 
           <div className="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 bg-light border small fw-medium text-dark">
@@ -283,10 +275,10 @@ export default function StudentRoomView({
                 <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
                   <div className="d-flex align-items-center gap-2">
                     <span
-                      className="d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0"
-                      style={{ width: '32px', height: '32px', backgroundColor: '#eff4ff', color: '#1662e8' }}
+                      className="d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0 bg-light border text-muted"
+                      style={{ width: '32px', height: '32px' }}
                     >
-                      <ShieldCheck size={16} />
+                      <Users size={15} />
                     </span>
                     <div>
                       <div className="small fw-semibold text-dark">

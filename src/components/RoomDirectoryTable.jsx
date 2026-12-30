@@ -107,7 +107,7 @@ export default function RoomDirectoryTable({
                     <div className="min-w-0">
                       <div className="fw-semibold text-dark small">Room {room.roomNumber}</div>
                       <div className="text-muted" style={{ fontSize: '0.74rem' }}>
-                        {buildingName} &bull; {floorName}
+                        {buildingName} | {floorName}
                       </div>
                     </div>
                   </div>
@@ -263,7 +263,7 @@ export default function RoomDirectoryTable({
                       </div>
                     </td>
                     <td className="text-muted text-nowrap">
-                      {buildingName} &bull; {floorName}
+                      {buildingName} | {floorName}
                     </td>
                     {!canAllocateBeds && (
                       <>

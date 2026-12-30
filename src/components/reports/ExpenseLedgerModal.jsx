@@ -102,7 +102,7 @@ export default function ExpenseLedgerModal({ open, onClose, onChanged }) {
                 <td>{ex.category}</td>
                 <td>
                   <div className="fw-medium">{ex.description}</div>
-                  <div className="text-muted" style={{ fontSize: '0.7rem' }}>{ex.vendor || '-'} · {ex.ref || ex.mode}</div>
+                  <div className="text-muted" style={{ fontSize: '0.7rem' }}>{ex.vendor || '-'} | {ex.ref || ex.mode}</div>
                 </td>
                 <td className="text-end fw-semibold ta-tabular text-nowrap">{formatINR(ex.amount, 2)}</td>
                 <td><StatusBadge status={ex.status} /></td>

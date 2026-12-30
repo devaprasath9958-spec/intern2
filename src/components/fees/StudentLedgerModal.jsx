@@ -18,7 +18,7 @@ export default function StudentLedgerModal({
       onClose={onClose}
       size="lg"
       title={`${feeRow.studentName} (${feeRow.studentId})`}
-      subtitle={`${feeRow.hostelName} · Room ${feeRow.roomNumber} · ${feeRow.department} (${feeRow.year})`}
+      subtitle={`${feeRow.hostelName} | Room ${feeRow.roomNumber} | ${feeRow.department} (${feeRow.year})`}
       footer={
         <button type="button" onClick={onClose} className="btn btn-ta-outline">
           Close

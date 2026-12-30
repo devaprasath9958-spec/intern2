@@ -249,7 +249,7 @@ export function MealDetailModal({
           <div>
             <h3 className="h6 fw-semibold text-dark mb-0">{mealType.name} Menu</h3>
             <p className="text-muted small mb-0">
-              {selectedDate} • {mealType.timeRange} • {status}
+              {selectedDate} | {mealType.timeRange} | {status}
             </p>
           </div>
           <button type="button" onClick={onClose} className="btn btn-sm btn-light" aria-label="Close">

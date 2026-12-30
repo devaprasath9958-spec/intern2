@@ -29,7 +29,7 @@ export const SAMPLE_USERS = [
     firstName: 'Rahul',
     role: 'STUDENT',
     roleLabel: 'Student',
-    subtitle: 'Hostel Resident • Block A',
+    subtitle: 'Hostel Resident | Block A',
   },
 ];
 

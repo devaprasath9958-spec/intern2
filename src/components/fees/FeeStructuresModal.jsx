@@ -171,7 +171,7 @@ export default function FeeStructuresModal({ open, onClose, onNotify }) {
                 <td>
                   <div className="fw-semibold">{s.name}</div>
                   <div className="text-muted" style={{ fontSize: '0.7rem' }}>
-                    v{s.version} · {s.roomType || 'All room types'}
+                    v{s.version} | {s.roomType || 'All room types'}
                   </div>
                 </td>
                 <td>{s.feeTypeName}</td>

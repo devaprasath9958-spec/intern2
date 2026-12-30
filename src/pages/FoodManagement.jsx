@@ -72,7 +72,7 @@ const loadInitialUser = () => {
 export default function FoodManagement() {
   const [currentUser, setCurrentUser] = useState(loadInitialUser);
   const [state, setState] = useState(loadInitialState);
-  const [activeNav, setActiveNav] = useState('food-management');
+  const [activeNav, setActiveNav] = useState('dashboard');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [selectedDate, setSelectedDate] = useState(getTodayIso);
@@ -203,7 +203,7 @@ export default function FoodManagement() {
       <RoleLogin
         onLogin={(user) => {
           setCurrentUser(user);
-          setActiveNav('food-management');
+          setActiveNav('dashboard');
           setSelectedDate(getTodayIso());
         }}
       />
@@ -448,7 +448,7 @@ export default function FoodManagement() {
     const nextUser = SAMPLE_USERS.find((u) => u.role === nextRole);
     if (!nextUser) return;
     setCurrentUser(nextUser);
-    setActiveNav('food-management');
+    setActiveNav('dashboard');
     setDailyModalOpen(false);
     setWeeklyModalOpen(false);
     setCatalogState({ open: false, tab: 'items' });
@@ -476,8 +476,14 @@ export default function FoodManagement() {
         ? 'Manage daily and weekly hostel meals.'
         : 'Check your hostel meals for today.'
       : activeNav === 'room-bed-management'
-        ? 'Manage hostel rooms, bed availability and student allocations.'
-        : 'CodeSpark Smart Hostel Management System';
+        ? currentUser?.role === 'STUDENT'
+          ? 'View your assigned room, bed details and roommates.'
+          : 'Manage hostel rooms, bed availability and student allocations.'
+        : activeNav === 'fee-management'
+          ? currentUser?.role === 'STUDENT'
+            ? 'View your hostel fee breakdown and payment history.'
+            : 'Manage student fees, payment records and receipts.'
+          : 'CodeSpark Smart Hostel Management System';
 
   const isDashboardPage = activeNav === 'dashboard';
   const isFoodPage = activeNav === 'food-management';
@@ -540,7 +546,7 @@ export default function FoodManagement() {
             ) : isReportsPage ? (
               <FinancialReports userRole={currentUser.role} onNotify={showToast} />
             ) : isComplaintPage ? (
-              <ComplaintManagement currentUser={currentUser} />
+              <ComplaintManagement currentUser={currentUser} onShowToast={showToast} />
             ) : isVisitorPage ? (
               <VisitorManagement currentUser={currentUser} onNotify={showToast} />
             ) : isNotificationsPage ? (

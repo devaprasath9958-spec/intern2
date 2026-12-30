@@ -6,15 +6,14 @@ import {
   Paperclip,
   Upload,
   Send,
-  Clock,
-  CheckCircle2,
   X,
+  RotateCcw,
 } from 'lucide-react';
 
 const STORAGE_KEY = 'codespark_complaints_module_v3';
 
 const CATEGORIES = ['Food', 'Room', 'Electricity', 'Water', 'Wi-Fi', 'Others'];
-const STATUSES = ['Pending', 'In Progress', 'Resolved'];
+const STATUSES = ['Pending', 'In Progress', 'Resolved', 'Rejected'];
 const STAFF_LIST = [
   'Unassigned',
   'Hostel Warden',
@@ -63,7 +62,7 @@ const INITIAL_COMPLAINTS = [
     response:
       'IT team checked the Block A access point and scheduled a firmware upgrade for tomorrow morning.',
     respondedBy: 'Arjun Mehta (Warden)',
-    respondedAt: '28 Dec 2026 · 10:15 AM',
+    respondedAt: '28 Dec 2026 | 10:15 AM',
   },
   {
     id: 'CMP-1003',
@@ -83,7 +82,7 @@ const INITIAL_COMPLAINTS = [
     response:
       'Electrician replaced the faulty capacitor and tested the fan. Working normally now.',
     respondedBy: 'Vikram Nair (Admin)',
-    respondedAt: '27 Dec 2026 · 05:10 PM',
+    respondedAt: '27 Dec 2026 | 05:10 PM',
   },
   {
     id: 'CMP-1002',
@@ -102,7 +101,7 @@ const INITIAL_COMPLAINTS = [
     attachmentData: null,
     response: 'One extra blanket has been issued from the hostel store to Room C-105.',
     respondedBy: 'Vikram Nair (Admin)',
-    respondedAt: '27 Dec 2026 · 09:30 AM',
+    respondedAt: '27 Dec 2026 | 09:30 AM',
   },
   {
     id: 'CMP-1001',
@@ -121,7 +120,7 @@ const INITIAL_COMPLAINTS = [
     response:
       'Plumber cleared the blocked valve on the 1st-floor pipeline. Pressure is restored.',
     respondedBy: 'Vikram Nair (Admin)',
-    respondedAt: '20 Dec 2026 · 02:40 PM',
+    respondedAt: '20 Dec 2026 | 02:40 PM',
   },
 ];
 
@@ -160,36 +159,23 @@ function getNow() {
   h = h % 12 || 12;
   const date = `${yyyy}-${mm}-${dd}`;
   const time = `${String(h).padStart(2, '0')}:${m} ${ampm}`;
-  return { date, time, label: `${formatDate(date)} · ${time}` };
+  return { date, time, label: `${formatDate(date)} | ${time}` };
 }
 
-function getStatusBadgeStyle(status) {
-  if (status === 'Resolved') {
-    return {
-      backgroundColor: '#ecfdf3',
-      color: '#067647',
-      border: '1px solid #abefc6',
-    };
-  }
-  if (status === 'In Progress') {
-    return {
-      backgroundColor: '#ecf3ff',
-      color: '#1662e8',
-      border: '1px solid #cfe0ff',
-    };
-  }
-  return {
-    backgroundColor: '#fff6e5',
-    color: '#b54708',
-    border: '1px solid #fde3a7',
-  };
+function getStatusPillClass(status) {
+  if (status === 'Resolved') return 'ta-pill ta-pill-success';
+  if (status === 'In Progress') return 'ta-pill ta-pill-brand';
+  if (status === 'Rejected') return 'ta-pill ta-pill-danger';
+  return 'ta-pill ta-pill-warning';
 }
 
-export default function ComplaintManagement({ currentUser }) {
+export default function ComplaintManagement({ currentUser, onShowToast }) {
   const [complaints, setComplaints] = useState(loadComplaints);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [dateFilter, setDateFilter] = useState('');
+  const [localNotice, setLocalNotice] = useState('');
 
   // Student Submit Form state
   const [category, setCategory] = useState('');
@@ -212,8 +198,17 @@ export default function ComplaintManagement({ currentUser }) {
     currentUser?.role === 'ADMIN'
       ? 'Admin'
       : currentUser?.role === 'MANAGER'
-      ? 'Warden'
+      ? 'Manager'
       : 'Student';
+
+  const notify = (msg) => {
+    if (onShowToast) {
+      onShowToast(msg);
+    } else {
+      setLocalNotice(msg);
+      setTimeout(() => setLocalNotice(''), 3200);
+    }
+  };
 
   useEffect(() => {
     try {
@@ -241,6 +236,7 @@ export default function ComplaintManagement({ currentUser }) {
     return complaints.filter((c) => {
       const okCat = categoryFilter === 'All' || c.category === categoryFilter;
       const okStatus = statusFilter === 'All' || c.status === statusFilter;
+      const okDate = !dateFilter || c.date === dateFilter;
       const okQuery =
         !q ||
         c.studentName.toLowerCase().includes(q) ||
@@ -249,9 +245,9 @@ export default function ComplaintManagement({ currentUser }) {
         c.description.toLowerCase().includes(q) ||
         c.category.toLowerCase().includes(q) ||
         c.id.toLowerCase().includes(q);
-      return okCat && okStatus && okQuery;
+      return okCat && okStatus && okDate && okQuery;
     });
-  }, [complaints, search, categoryFilter, statusFilter]);
+  }, [complaints, search, categoryFilter, statusFilter, dateFilter]);
 
   const myComplaints = useMemo(() => {
     if (!currentUser) return [];
@@ -261,6 +257,13 @@ export default function ComplaintManagement({ currentUser }) {
         c.studentName.toLowerCase() === (currentUser.name || '').toLowerCase()
     );
   }, [complaints, currentUser]);
+
+  const handleResetFilters = () => {
+    setSearch('');
+    setCategoryFilter('All');
+    setStatusFilter('All');
+    setDateFilter('');
+  };
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
@@ -287,7 +290,7 @@ export default function ComplaintManagement({ currentUser }) {
       return;
     }
     if (subject.trim().length < 4) {
-      setFormError('Please enter a brief complaint subject (at least 4 characters).');
+      setFormError('Please enter a brief complaint title (at least 4 characters).');
       return;
     }
     if (description.trim().length < 10) {
@@ -327,7 +330,8 @@ export default function ComplaintManagement({ currentUser }) {
     setSubject('');
     setDescription('');
     setAttachment(null);
-    setFormSuccess(`Complaint ${newRecord.id} submitted successfully!`);
+    setFormSuccess(`Complaint ${newRecord.id} submitted successfully.`);
+    notify(`Complaint ${newRecord.id} submitted successfully.`);
     setTimeout(() => setFormSuccess(''), 3500);
   };
 
@@ -336,6 +340,7 @@ export default function ComplaintManagement({ currentUser }) {
     setComplaints((prev) =>
       prev.map((c) => (c.id === id ? { ...c, status: newStatus } : c))
     );
+    notify('Complaint status updated successfully.');
   };
 
   const openRespondModal = (complaint) => {
@@ -373,25 +378,56 @@ export default function ComplaintManagement({ currentUser }) {
       )
     );
     setRespondComplaint(null);
+    notify('Complaint response submitted successfully.');
   };
+
+  const hasActiveFilters =
+    search.trim() !== '' ||
+    categoryFilter !== 'All' ||
+    statusFilter !== 'All' ||
+    dateFilter !== '';
 
   return (
     <div className="d-flex flex-column gap-4">
+      {localNotice && (
+        <div className="alert alert-success py-2 small mb-0">{localNotice}</div>
+      )}
+
       {isStaff ? (
         <>
-          {/* ADMIN / WARDEN SUMMARY CARDS */}
-          <div className="row g-3">
+          {/* OVERVIEW CARDS */}
+          <section className="row g-3" aria-label="Complaint Overview">
             {[
-              { label: 'Total Complaints', value: counts.total, unit: 'total', dot: '#1662e8' },
-              { label: 'Pending Complaints', value: counts.pending, unit: 'pending', dot: '#dc2626' },
-              { label: 'In Progress Complaints', value: counts.inProgress, unit: 'active', dot: '#f59e0b' },
-              { label: 'Resolved Complaints', value: counts.resolved, unit: 'closed', dot: '#16a34a' },
+              {
+                label: 'Total Complaints',
+                value: counts.total,
+                desc: 'All submitted issues',
+                dot: '#1662e8',
+              },
+              {
+                label: 'Pending Complaints',
+                value: counts.pending,
+                desc: 'Awaiting staff review',
+                dot: '#f59e0b',
+              },
+              {
+                label: 'In Progress',
+                value: counts.inProgress,
+                desc: 'Currently being resolved',
+                dot: '#1662e8',
+              },
+              {
+                label: 'Resolved Complaints',
+                value: counts.resolved,
+                desc: 'Completed issues',
+                dot: '#16a34a',
+              },
             ].map((m) => (
               <div key={m.label} className="col-6 col-md-3">
                 <div className="ta-card p-3 h-100 d-flex flex-column justify-content-center">
                   <div
                     className="d-flex align-items-center gap-2 text-muted mb-2"
-                    style={{ fontSize: '0.78rem', fontWeight: 600 }}
+                    style={{ fontSize: '0.78rem', fontWeight: 500 }}
                   >
                     <span
                       style={{
@@ -400,46 +436,44 @@ export default function ComplaintManagement({ currentUser }) {
                         borderRadius: '9999px',
                         backgroundColor: m.dot,
                         display: 'inline-block',
+                        flexShrink: 0,
                       }}
                     />
-                    <span>{m.label}</span>
+                    <span className="text-truncate">{m.label}</span>
                   </div>
-                  <div className="d-flex align-items-baseline gap-2">
-                    <span className="fs-4 fw-bold text-dark ta-tabular">{m.value}</span>
-                    <span className="text-muted" style={{ fontSize: '0.75rem' }}>
-                      {m.unit}
-                    </span>
+                  <div className="fs-4 fw-bold text-dark ta-tabular mb-1" style={{ lineHeight: 1.15 }}>
+                    {m.value}
+                  </div>
+                  <div className="text-muted text-truncate" style={{ fontSize: '0.73rem' }}>
+                    {m.desc}
                   </div>
                 </div>
               </div>
             ))}
-          </div>
+          </section>
 
-          {/* ADMIN / WARDEN COMPLAINT DETAILS TABLE */}
-          <div className="ta-card p-0 overflow-hidden">
-            <div className="p-4 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
-              <div>
-                <h2 className="h6 fw-bold text-dark mb-1">Complaint Details</h2>
-                <p className="text-muted small mb-0">
-                  {roleLabel} View · Review student issues, assign staff, and post updates.
-                </p>
-              </div>
-              <div className="d-flex flex-wrap align-items-center gap-2">
-                <div className="input-group input-group-sm flex-grow-1 flex-sm-grow-0" style={{ minWidth: '180px', width: 'auto' }}>
+          {/* SEARCH AND FILTER BAR */}
+          <section className="ta-card py-3" aria-label="Search and Filter Complaints">
+            <div className="row g-2 align-items-center">
+              <div className="col-12 col-md-4">
+                <div className="input-group input-group-sm">
                   <span className="input-group-text bg-white border-end-0 text-muted">
                     <Search size={14} />
                   </span>
                   <input
                     type="search"
                     className="form-control border-start-0"
-                    placeholder="Search student, room, or issue..."
+                    placeholder="Search student, ID, or room..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
                 </div>
+              </div>
+
+              <div className="col-6 col-sm-4 col-md-2">
                 <select
                   className="form-select form-select-sm"
-                  style={{ width: 'auto' }}
+                  aria-label="Filter by category"
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
                 >
@@ -450,9 +484,12 @@ export default function ComplaintManagement({ currentUser }) {
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div className="col-6 col-sm-4 col-md-2">
                 <select
                   className="form-select form-select-sm"
-                  style={{ width: 'auto' }}
+                  aria-label="Filter by status"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
                 >
@@ -464,57 +501,95 @@ export default function ComplaintManagement({ currentUser }) {
                   ))}
                 </select>
               </div>
+
+              <div className="col-12 col-sm-4 col-md-3">
+                <input
+                  type="date"
+                  className="form-control form-control-sm"
+                  aria-label="Filter by date"
+                  value={dateFilter}
+                  onChange={(e) => setDateFilter(e.target.value)}
+                />
+              </div>
+
+              {hasActiveFilters && (
+                <div className="col-12 col-md-1 d-flex justify-content-md-end">
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="btn btn-sm btn-ta-outline w-100 d-inline-flex align-items-center justify-content-center gap-1"
+                    title="Reset filters"
+                  >
+                    <RotateCcw size={13} />
+                    <span className="d-md-none">Reset</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* COMPLAINT CARDS LIST */}
+          <section className="ta-card" aria-label="Complaint List">
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+              <div>
+                <h2 className="h6 fw-semibold text-dark mb-1">
+                  Complaint Records ({filteredStaffComplaints.length})
+                </h2>
+                <p className="text-muted small mb-0">
+                  {roleLabel} View | Review student issues, assign staff, and update status.
+                </p>
+              </div>
             </div>
 
-            {/* Desktop Table */}
-            <div className="table-responsive d-none d-md-block">
-              <table className="table ta-table table-hover align-middle mb-0">
-                <thead style={{ backgroundColor: '#f9fafb' }}>
-                  <tr className="text-muted" style={{ fontSize: '0.73rem', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-                    <th className="px-3 py-3 text-nowrap">Student</th>
-                    <th className="px-3 py-3 text-nowrap">Room</th>
-                    <th className="px-3 py-3 text-nowrap">Category</th>
-                    <th className="px-3 py-3">Issue &amp; Details</th>
-                    <th className="px-3 py-3 text-nowrap">Submitted</th>
-                    <th className="px-3 py-3 text-nowrap">Status &amp; Assignee</th>
-                    <th className="px-3 py-3 text-end text-nowrap">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredStaffComplaints.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="text-center text-muted py-5">
-                        No complaints match your filters.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredStaffComplaints.map((c) => (
-                      <tr key={c.id}>
-                        <td className="px-3 py-3 text-nowrap">
-                          <div className="fw-semibold text-dark" style={{ fontSize: '0.88rem' }}>
-                            {c.studentName}
+            {filteredStaffComplaints.length === 0 ? (
+              <div className="text-center text-muted py-5 small">
+                No complaints match your current filters.
+              </div>
+            ) : (
+              <div className="row g-4">
+                {filteredStaffComplaints.map((c) => (
+                  <div key={c.id} className="col-12 col-xl-6">
+                    <article
+                      className="p-4 rounded-3 h-100 d-flex flex-column justify-content-between gap-3 bg-white"
+                      style={{
+                        border: '1px solid #eef0f4',
+                        boxShadow: '0 2px 10px rgba(16, 24, 40, 0.03)',
+                      }}
+                    >
+                      {/* Top Header: ID, Student, Room & Status */}
+                      <div className="d-flex flex-column gap-3">
+                        <div className="d-flex align-items-start justify-content-between gap-3 pb-3 border-bottom">
+                          <div className="min-w-0">
+                            <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
+                              <span className="text-muted fw-semibold ta-tabular" style={{ fontSize: '0.76rem' }}>
+                                {c.id}
+                              </span>
+                              <span className="ta-pill ta-pill-brand">{c.category}</span>
+                            </div>
+                            <div className="d-flex flex-wrap align-items-center gap-2">
+                              <span className="fw-semibold text-dark" style={{ fontSize: '0.96rem' }}>
+                                {c.studentName}
+                              </span>
+                              <span className="badge bg-light text-dark border fw-medium">
+                                Room {c.roomNumber}
+                              </span>
+                            </div>
                           </div>
-                          <div className="text-muted ta-tabular" style={{ fontSize: '0.74rem' }}>
-                            {c.id}
-                          </div>
-                        </td>
-                        <td className="px-3 py-3 text-nowrap">
-                          <span className="badge bg-light text-dark border fw-semibold">
-                            {c.roomNumber}
+                          <span className={`${getStatusPillClass(c.status)} flex-shrink-0`}>
+                            {c.status}
                           </span>
-                        </td>
-                        <td className="px-3 py-3 text-nowrap">
-                          <span className="ta-pill ta-pill-blue">{c.category}</span>
-                        </td>
-                        <td className="px-3 py-3" style={{ minWidth: '260px', maxWidth: '360px' }}>
-                          <div className="fw-semibold text-dark mb-1" style={{ fontSize: '0.88rem', lineHeight: 1.35 }}>
+                        </div>
+
+                        {/* Title + Readable Description */}
+                        <div className="py-1">
+                          <h3 className="fw-semibold text-dark mb-2" style={{ fontSize: '1rem', lineHeight: 1.4 }}>
                             {c.subject}
-                          </div>
-                          <div
-                            className="text-muted"
+                          </h3>
+                          <p
+                            className="text-muted mb-0"
                             style={{
-                              fontSize: '0.8rem',
-                              lineHeight: 1.45,
+                              fontSize: '0.86rem',
+                              lineHeight: 1.6,
                               display: '-webkit-box',
                               WebkitLineClamp: 2,
                               WebkitBoxOrient: 'vertical',
@@ -522,136 +597,78 @@ export default function ComplaintManagement({ currentUser }) {
                             }}
                           >
                             {c.description}
-                          </div>
+                          </p>
                           {c.attachmentName && (
-                            <div
-                              className="d-inline-flex align-items-center gap-1 mt-1"
-                              style={{ fontSize: '0.73rem', color: '#1662e8' }}
-                            >
-                              <Paperclip size={11} /> {c.attachmentName}
+                            <div className="mt-2">
+                              <span className="ta-pill ta-pill-neutral d-inline-flex align-items-center gap-1">
+                                <Paperclip size={11} /> {c.attachmentName}
+                              </span>
                             </div>
                           )}
-                        </td>
-                        <td className="px-3 py-3 text-nowrap">
-                          <div className="fw-medium text-dark" style={{ fontSize: '0.82rem' }}>
-                            {formatDate(c.date)}
-                          </div>
-                          <div className="text-muted" style={{ fontSize: '0.74rem' }}>
-                            {c.time}
-                          </div>
-                        </td>
-                        <td className="px-3 py-3 text-nowrap">
-                          <span
-                            className="badge rounded-pill px-2 py-1 d-inline-flex align-items-center gap-1"
-                            style={getStatusBadgeStyle(c.status)}
-                          >
-                            {c.status === 'Resolved' ? (
-                              <CheckCircle2 size={12} />
-                            ) : (
-                              <Clock size={12} />
-                            )}
-                            {c.status}
+                        </div>
+                      </div>
+
+                      {/* Footer: Metadata & Actions */}
+                      <div className="pt-3 border-top d-flex flex-column gap-3">
+                        <div
+                          className="p-2 px-3 rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2"
+                          style={{ backgroundColor: '#f8fafc', fontSize: '0.78rem' }}
+                        >
+                          <span className="text-muted">
+                            Submitted: <strong className="text-dark fw-medium">{formatDate(c.date)}, {c.time}</strong>
                           </span>
-                          <div className="text-muted mt-1" style={{ fontSize: '0.73rem' }}>
-                            {c.assignedTo && c.assignedTo !== 'Unassigned'
-                              ? c.assignedTo
-                              : 'Unassigned'}
-                          </div>
-                        </td>
-                        <td className="px-3 py-3 text-end text-nowrap">
-                          <div className="d-inline-flex align-items-center gap-2">
-                            <button
-                              type="button"
-                              className="btn btn-ta-outline btn-sm d-inline-flex align-items-center gap-1"
-                              onClick={() => setViewComplaint(c)}
-                            >
-                              <Eye size={13} /> View
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-ta-primary btn-sm d-inline-flex align-items-center gap-1"
-                              onClick={() => openRespondModal(c)}
-                            >
-                              <Reply size={13} /> {c.response ? 'Update' : 'Respond'}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Mobile Stacked Cards */}
-            <div className="d-md-none p-3 d-flex flex-column gap-3">
-              {filteredStaffComplaints.length === 0 ? (
-                <div className="text-center text-muted py-4 small">
-                  No complaints match your filters.
-                </div>
-              ) : (
-                filteredStaffComplaints.map((c) => (
-                  <div key={c.id} className="p-3 rounded-3 border bg-white d-flex flex-column gap-2">
-                    <div className="d-flex align-items-start justify-content-between gap-2">
-                      <div>
-                        <div className="fw-bold text-dark" style={{ fontSize: '0.9rem' }}>
-                          {c.subject}
+                          <span className="text-muted">
+                            Assigned: <strong className="text-dark fw-medium">{c.assignedTo || 'Unassigned'}</strong>
+                          </span>
                         </div>
-                        <div className="text-muted" style={{ fontSize: '0.76rem' }}>
-                          {c.studentName} &bull; Room {c.roomNumber} &bull; {c.id}
+
+                        <div className="d-flex flex-wrap align-items-center gap-2">
+                          <button
+                            type="button"
+                            className="btn btn-ta-outline btn-sm d-inline-flex align-items-center justify-content-center gap-1 flex-grow-1 flex-sm-grow-0 px-3"
+                            style={{ minHeight: '36px' }}
+                            onClick={() => setViewComplaint(c)}
+                          >
+                            <Eye size={14} /> View Details
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ta-primary btn-sm d-inline-flex align-items-center justify-content-center gap-1 flex-grow-1 flex-sm-grow-0 px-3"
+                            style={{ minHeight: '36px' }}
+                            onClick={() => openRespondModal(c)}
+                          >
+                            <Reply size={14} /> Respond
+                          </button>
+                          <select
+                            className="form-select form-select-sm ms-sm-auto"
+                            style={{ width: 'auto', minHeight: '36px', fontSize: '0.8rem' }}
+                            value={c.status}
+                            onChange={(e) => handleInlineStatusChange(c.id, e.target.value)}
+                            aria-label={`Update status for ${c.id}`}
+                          >
+                            {STATUSES.map((st) => (
+                              <option key={st} value={st}>
+                                Status: {st}
+                              </option>
+                            ))}
+                          </select>
                         </div>
                       </div>
-                      <span
-                        className="badge rounded-pill px-2 py-1 d-inline-flex align-items-center gap-1 flex-shrink-0"
-                        style={getStatusBadgeStyle(c.status)}
-                      >
-                        {c.status === 'Resolved' ? <CheckCircle2 size={12} /> : <Clock size={12} />}
-                        {c.status}
-                      </span>
-                    </div>
-
-                    <p className="text-muted small mb-0" style={{ lineHeight: 1.45 }}>
-                      {c.description}
-                    </p>
-
-                    <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
-                      <div className="d-flex align-items-center gap-2">
-                        <span className="ta-pill ta-pill-blue">{c.category}</span>
-                        <span className="text-muted" style={{ fontSize: '0.73rem' }}>
-                          {formatDate(c.date)}
-                        </span>
-                      </div>
-                      <div className="d-flex align-items-center gap-2">
-                        <button
-                          type="button"
-                          className="btn btn-ta-outline btn-sm d-inline-flex align-items-center gap-1"
-                          onClick={() => setViewComplaint(c)}
-                        >
-                          <Eye size={13} /> View
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-ta-primary btn-sm d-inline-flex align-items-center gap-1"
-                          onClick={() => openRespondModal(c)}
-                        >
-                          <Reply size={13} /> {c.response ? 'Update' : 'Respond'}
-                        </button>
-                      </div>
-                    </div>
+                    </article>
                   </div>
-                ))
-              )}
-            </div>
-          </div>
+                ))}
+              </div>
+            )}
+          </section>
         </>
       ) : (
         <>
           {/* STUDENT SUBMIT COMPLAINT FORM */}
-          <div className="ta-card p-4">
+          <div className="ta-card">
             <div className="mb-3">
-              <h2 className="h6 fw-bold text-dark mb-1">Submit Complaint</h2>
+              <h2 className="h6 fw-semibold text-dark mb-1">Submit a Complaint</h2>
               <p className="text-muted small mb-0">
-                Report a hostel issue ({currentUser?.name} · Block A)
+                Report a hostel issue for quick review ({currentUser?.name} | Room A-104)
               </p>
             </div>
 
@@ -681,7 +698,7 @@ export default function ComplaintManagement({ currentUser }) {
 
                 <div className="col-12 col-md-8">
                   <label className="form-label small fw-semibold text-dark">
-                    Complaint Subject <span className="text-danger">*</span>
+                    Complaint Title <span className="text-danger">*</span>
                   </label>
                   <input
                     type="text"
@@ -757,7 +774,7 @@ export default function ComplaintManagement({ currentUser }) {
 
               <div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <span className="text-muted small">
-                  Your complaint will be reviewed by the Hostel Admin &amp; Warden.
+                  Your complaint will be reviewed by the Hostel Admin &amp; Manager.
                 </span>
                 <button
                   type="submit"
@@ -769,164 +786,87 @@ export default function ComplaintManagement({ currentUser }) {
             </form>
           </div>
 
-          {/* STUDENT MY COMPLAINTS (READ-ONLY) */}
-          <div className="ta-card p-0 overflow-hidden">
-            <div className="p-4 border-bottom">
-              <h2 className="h6 fw-bold text-dark mb-1">
+          {/* STUDENT MY COMPLAINTS CARDS */}
+          <section className="ta-card" aria-label="My Complaints">
+            <div className="mb-4">
+              <h2 className="h6 fw-semibold text-dark mb-1">
                 My Complaints ({myComplaints.length})
               </h2>
               <p className="text-muted small mb-0">
-                Track status and read Admin / Warden responses for your submitted complaints.
+                Track status and read Admin / Manager responses for your submitted complaints.
               </p>
             </div>
 
-            {/* Desktop Table */}
-            <div className="table-responsive d-none d-md-block">
-              <table className="table ta-table table-hover align-middle mb-0" style={{ minWidth: '680px' }}>
-                <thead style={{ backgroundColor: '#f9fafb' }}>
-                  <tr className="text-muted" style={{ fontSize: '0.73rem', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-                    <th className="px-3 py-3">Complaint</th>
-                    <th className="px-3 py-3">Category</th>
-                    <th className="px-3 py-3">Submitted Date</th>
-                    <th className="px-3 py-3">Status</th>
-                    <th className="px-3 py-3">Admin / Warden Response</th>
-                    <th className="px-3 py-3 text-end">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {myComplaints.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="text-center text-muted py-5">
-                        You have not submitted any complaints yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    myComplaints.map((c) => (
-                      <tr key={c.id}>
-                        <td className="px-3 py-3" style={{ maxWidth: '280px' }}>
-                          <div className="fw-semibold text-dark" style={{ fontSize: '0.85rem' }}>
-                            {c.subject}
+            {myComplaints.length === 0 ? (
+              <div className="text-center text-muted py-5 small">
+                You have not submitted any complaints yet.
+              </div>
+            ) : (
+              <div className="row g-3">
+                {myComplaints.map((c) => (
+                  <div key={c.id} className="col-12 col-lg-6">
+                    <article
+                      className="p-3 rounded-3 h-100 d-flex flex-column justify-content-between gap-3 bg-white"
+                      style={{
+                        border: '1px solid #eef0f4',
+                        boxShadow: '0 2px 8px rgba(16, 24, 40, 0.03)',
+                      }}
+                    >
+                      <div>
+                        <div className="d-flex align-items-start justify-content-between gap-2 mb-2">
+                          <div className="d-flex flex-wrap align-items-center gap-2">
+                            <span className="ta-pill ta-pill-brand">{c.category}</span>
+                            <span className="text-muted ta-tabular" style={{ fontSize: '0.75rem' }}>
+                              {c.id}
+                            </span>
                           </div>
-                          <div
-                            className="text-muted text-truncate"
-                            style={{ fontSize: '0.78rem', maxWidth: '260px' }}
-                          >
-                            {c.description}
-                          </div>
-                        </td>
-                        <td className="px-3 py-3">
-                          <span className="ta-pill ta-pill-blue">{c.category}</span>
-                        </td>
-                        <td className="px-3 py-3 text-nowrap">
-                          <div className="fw-medium text-dark" style={{ fontSize: '0.82rem' }}>
-                            {formatDate(c.date)}
-                          </div>
-                          <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                            {c.time}
-                          </div>
-                        </td>
-                        <td className="px-3 py-3">
-                          <span
-                            className="badge rounded-pill px-2 py-1 d-inline-flex align-items-center gap-1"
-                            style={getStatusBadgeStyle(c.status)}
-                          >
-                            {c.status === 'Resolved' ? (
-                              <CheckCircle2 size={12} />
-                            ) : (
-                              <Clock size={12} />
-                            )}
+                          <span className={`${getStatusPillClass(c.status)} flex-shrink-0`}>
                             {c.status}
                           </span>
-                        </td>
-                        <td className="px-3 py-3" style={{ maxWidth: '230px' }}>
+                        </div>
+
+                        <h3 className="fw-semibold text-dark mb-1" style={{ fontSize: '0.95rem' }}>
+                          {c.subject}
+                        </h3>
+                        <p className="text-muted mb-2" style={{ fontSize: '0.84rem', lineHeight: 1.5 }}>
+                          {c.description}
+                        </p>
+
+                        <div className="p-2 px-3 rounded-3 bg-light small">
                           {c.response ? (
-                            <div
-                              className="text-secondary text-truncate"
-                              style={{ fontSize: '0.8rem', maxWidth: '220px' }}
-                            >
-                              {c.response}
-                            </div>
+                            <span className="text-dark">
+                              <strong>Response:</strong> {c.response}
+                            </span>
                           ) : (
-                            <span style={{ fontSize: '0.78rem', color: '#b54708', fontWeight: 600 }}>
-                              Awaiting response
+                            <span style={{ color: '#b45309', fontWeight: 500 }}>
+                              Awaiting response from Admin / Manager
                             </span>
                           )}
-                        </td>
-                        <td className="px-3 py-3 text-end">
-                          <button
-                            type="button"
-                            className="btn btn-ta-outline btn-sm d-inline-flex align-items-center gap-1"
-                            onClick={() => setViewComplaint(c)}
-                          >
-                            <Eye size={13} /> View
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Mobile Stacked Cards */}
-            <div className="d-md-none p-3 d-flex flex-column gap-3">
-              {myComplaints.length === 0 ? (
-                <div className="text-center text-muted py-4 small">
-                  You have not submitted any complaints yet.
-                </div>
-              ) : (
-                myComplaints.map((c) => (
-                  <div key={c.id} className="p-3 rounded-3 border bg-white d-flex flex-column gap-2">
-                    <div className="d-flex align-items-start justify-content-between gap-2">
-                      <div>
-                        <div className="fw-bold text-dark" style={{ fontSize: '0.9rem' }}>
-                          {c.subject}
-                        </div>
-                        <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                          {formatDate(c.date)} &bull; {c.time}
                         </div>
                       </div>
-                      <span
-                        className="badge rounded-pill px-2 py-1 d-inline-flex align-items-center gap-1 flex-shrink-0"
-                        style={getStatusBadgeStyle(c.status)}
-                      >
-                        {c.status === 'Resolved' ? <CheckCircle2 size={12} /> : <Clock size={12} />}
-                        {c.status}
-                      </span>
-                    </div>
-                    <p className="text-muted small mb-0" style={{ lineHeight: 1.45 }}>
-                      {c.description}
-                    </p>
-                    <div className="p-2 rounded bg-light small">
-                      {c.response ? (
-                        <span className="text-dark">
-                          <strong>Response:</strong> {c.response}
+
+                      <div className="d-flex align-items-center justify-content-between gap-2 pt-2 border-top">
+                        <span className="text-muted" style={{ fontSize: '0.75rem' }}>
+                          Submitted: {formatDate(c.date)} | {c.time}
                         </span>
-                      ) : (
-                        <span style={{ color: '#b54708', fontWeight: 600 }}>
-                          Awaiting response from Admin / Warden
-                        </span>
-                      )}
-                    </div>
-                    <div className="d-flex align-items-center justify-content-between pt-1">
-                      <span className="ta-pill ta-pill-blue">{c.category}</span>
-                      <button
-                        type="button"
-                        className="btn btn-ta-outline btn-sm d-inline-flex align-items-center gap-1"
-                        onClick={() => setViewComplaint(c)}
-                      >
-                        <Eye size={13} /> View Details
-                      </button>
-                    </div>
+                        <button
+                          type="button"
+                          className="btn btn-ta-outline btn-sm d-inline-flex align-items-center gap-1"
+                          onClick={() => setViewComplaint(c)}
+                        >
+                          <Eye size={13} /> View Details
+                        </button>
+                      </div>
+                    </article>
                   </div>
-                ))
-              )}
-            </div>
-          </div>
+                ))}
+              </div>
+            )}
+          </section>
         </>
       )}
 
-      {/* VIEW COMPLAINT MODAL (Read-Only for Student, Actionable for Admin/Warden) */}
+      {/* VIEW COMPLAINT DETAILS MODAL */}
       {viewComplaint && (
         <div
           className="modal d-block"
@@ -940,11 +880,11 @@ export default function ComplaintManagement({ currentUser }) {
             <div className="modal-content border-0 shadow-lg rounded-4">
               <div className="modal-header border-bottom">
                 <div>
-                  <div className="fw-bold" style={{ fontSize: '0.7rem', color: '#1662e8' }}>
+                  <div className="fw-semibold" style={{ fontSize: '0.72rem', color: '#1662e8' }}>
                     COMPLAINT DETAILS
                   </div>
                   <h5 className="modal-title fw-bold text-dark">
-                    {viewComplaint.id} · {viewComplaint.subject}
+                    {viewComplaint.id} | {viewComplaint.subject}
                   </h5>
                 </div>
                 <button
@@ -958,7 +898,7 @@ export default function ComplaintManagement({ currentUser }) {
               <div className="modal-body d-flex flex-column gap-3">
                 <div className="row g-2">
                   <div className="col-6">
-                    <div className="p-2 rounded bg-light border">
+                    <div className="p-2 px-3 rounded-3 bg-light border">
                       <div className="text-muted" style={{ fontSize: '0.7rem' }}>
                         STUDENT
                       </div>
@@ -968,49 +908,53 @@ export default function ComplaintManagement({ currentUser }) {
                     </div>
                   </div>
                   <div className="col-6">
-                    <div className="p-2 rounded bg-light border">
+                    <div className="p-2 px-3 rounded-3 bg-light border">
                       <div className="text-muted" style={{ fontSize: '0.7rem' }}>
                         ROOM &amp; CATEGORY
                       </div>
                       <div className="fw-semibold small text-dark">
-                        {viewComplaint.roomNumber} · {viewComplaint.category}
+                        Room {viewComplaint.roomNumber} | {viewComplaint.category}
                       </div>
                     </div>
                   </div>
                   <div className="col-6">
-                    <div className="p-2 rounded bg-light border">
+                    <div className="p-2 px-3 rounded-3 bg-light border">
                       <div className="text-muted" style={{ fontSize: '0.7rem' }}>
                         SUBMITTED DATE
                       </div>
                       <div className="fw-semibold small text-dark">
-                        {formatDate(viewComplaint.date)} · {viewComplaint.time}
+                        {formatDate(viewComplaint.date)} | {viewComplaint.time}
                       </div>
                     </div>
                   </div>
                   <div className="col-6">
-                    <div className="p-2 rounded bg-light border">
+                    <div className="p-2 px-3 rounded-3 bg-light border">
                       <div className="text-muted" style={{ fontSize: '0.7rem' }}>
-                        STATUS
+                        STATUS &amp; ASSIGNED STAFF
                       </div>
-                      <span
-                        className="badge rounded-pill mt-1"
-                        style={getStatusBadgeStyle(viewComplaint.status)}
-                      >
-                        {viewComplaint.status}
-                      </span>
+                      <div className="d-flex flex-wrap align-items-center gap-2 mt-1">
+                        <span className={getStatusPillClass(viewComplaint.status)}>
+                          {viewComplaint.status}
+                        </span>
+                        <span className="small text-dark fw-medium">
+                          {viewComplaint.assignedTo || 'Unassigned'}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="p-3 rounded border bg-white">
-                  <div className="text-muted fw-bold mb-1" style={{ fontSize: '0.72rem' }}>
+                <div className="p-3 rounded-3 border bg-white">
+                  <div className="text-muted fw-semibold mb-1" style={{ fontSize: '0.72rem' }}>
                     COMPLAINT DESCRIPTION
                   </div>
-                  <p className="mb-0 small text-dark">{viewComplaint.description}</p>
+                  <p className="mb-0 small text-dark" style={{ lineHeight: 1.55 }}>
+                    {viewComplaint.description}
+                  </p>
                 </div>
 
                 {viewComplaint.attachmentName && (
-                  <div className="p-2 rounded border bg-light small">
+                  <div className="p-2 px-3 rounded-3 border bg-light small">
                     <Paperclip size={13} className="me-1" />
                     <strong>Attachment:</strong> {viewComplaint.attachmentName}
                     {viewComplaint.attachmentData && (
@@ -1026,7 +970,7 @@ export default function ComplaintManagement({ currentUser }) {
 
                 {viewComplaint.response ? (
                   <div
-                    className="p-3 rounded"
+                    className="p-3 rounded-3"
                     style={{
                       backgroundColor: '#ecf3ff',
                       border: '1px solid #cfe0ff',
@@ -1034,24 +978,26 @@ export default function ComplaintManagement({ currentUser }) {
                     }}
                   >
                     <div
-                      className="d-flex justify-content-between flex-wrap gap-1 mb-1 fw-bold"
-                      style={{ fontSize: '0.75rem', color: '#1662e8' }}
+                      className="d-flex justify-content-between flex-wrap gap-1 mb-1 fw-semibold"
+                      style={{ fontSize: '0.76rem', color: '#1662e8' }}
                     >
-                      <span>Response · {viewComplaint.respondedBy || 'Hostel Staff'}</span>
+                      <span>Response | {viewComplaint.respondedBy || 'Hostel Staff'}</span>
                       <span>{viewComplaint.respondedAt}</span>
                     </div>
-                    <p className="mb-0 small text-dark">{viewComplaint.response}</p>
+                    <p className="mb-0 small text-dark" style={{ lineHeight: 1.5 }}>
+                      {viewComplaint.response}
+                    </p>
                   </div>
                 ) : (
                   <div
-                    className="p-3 rounded small"
+                    className="p-3 rounded-3 small"
                     style={{
-                      backgroundColor: '#fff6e5',
-                      border: '1px solid #fde3a7',
-                      color: '#b54708',
+                      backgroundColor: '#fffbeb',
+                      border: '1px solid #fedf89',
+                      color: '#b45309',
                     }}
                   >
-                    No response yet. Pending review from Admin / Warden.
+                    No response yet. Pending review from Admin / Manager.
                   </div>
                 )}
               </div>
@@ -1082,7 +1028,7 @@ export default function ComplaintManagement({ currentUser }) {
         </div>
       )}
 
-      {/* RESPOND MODAL (ADMIN / WARDEN ONLY) */}
+      {/* RESPOND MODAL (ADMIN / MANAGER ONLY) */}
       {isStaff && respondComplaint && (
         <div
           className="modal d-block"
@@ -1096,11 +1042,11 @@ export default function ComplaintManagement({ currentUser }) {
             <form onSubmit={handleSaveResponse} className="modal-content border-0 shadow-lg rounded-4">
               <div className="modal-header border-bottom">
                 <div>
-                  <div className="fw-bold" style={{ fontSize: '0.7rem', color: '#1662e8' }}>
+                  <div className="fw-semibold" style={{ fontSize: '0.72rem', color: '#1662e8' }}>
                     RESPOND TO COMPLAINT
                   </div>
                   <h5 className="modal-title fw-bold text-dark">
-                    {respondComplaint.id} · {respondComplaint.studentName}
+                    {respondComplaint.id} | {respondComplaint.studentName}
                   </h5>
                 </div>
                 <button
@@ -1113,7 +1059,7 @@ export default function ComplaintManagement({ currentUser }) {
               </div>
               <div className="modal-body d-flex flex-column gap-3">
                 <div
-                  className="p-2 rounded small"
+                  className="p-2 px-3 rounded-3 small"
                   style={{ backgroundColor: '#ecf3ff', border: '1px solid #cfe0ff' }}
                 >
                   <strong>{respondComplaint.subject}:</strong> {respondComplaint.description}
@@ -1124,7 +1070,7 @@ export default function ComplaintManagement({ currentUser }) {
                 )}
 
                 <div className="row g-2">
-                  <div className="col-6">
+                  <div className="col-12 col-sm-6">
                     <label className="form-label small fw-semibold">Assign Staff</label>
                     <select
                       className="form-select form-select-sm"
@@ -1138,8 +1084,8 @@ export default function ComplaintManagement({ currentUser }) {
                       ))}
                     </select>
                   </div>
-                  <div className="col-6">
-                    <label className="form-label small fw-semibold">Complaint Status</label>
+                  <div className="col-12 col-sm-6">
+                    <label className="form-label small fw-semibold">Update Status</label>
                     <select
                       className="form-select form-select-sm"
                       value={respondStatus}

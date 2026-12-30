@@ -80,7 +80,7 @@ export default function MealSchedule({
                 </div>
               </div>
               <div className="text-secondary mt-2" style={{ fontSize: '0.8rem', lineHeight: 1.5 }}>
-                {itemNames.length > 0 ? itemNames.join(' · ') : 'No food items assigned yet.'}
+                {itemNames.length > 0 ? itemNames.join(' | ') : 'No food items assigned yet.'}
               </div>
             </button>
           );

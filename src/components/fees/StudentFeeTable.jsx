@@ -77,7 +77,7 @@ export default function StudentFeeTable({
                         <div className="text-muted" style={{ fontSize: '0.72rem' }}>
                           {r.studentId}
                           {r.actionRestricted && !readOnlyWarden && (
-                            <span className="text-danger fw-medium ms-1">· Restricted</span>
+                            <span className="text-danger fw-medium ms-1"> | Restricted</span>
                           )}
                         </div>
                       </div>
@@ -179,7 +179,7 @@ export default function StudentFeeTable({
                 <div className="min-w-0">
                   <div className="small fw-semibold text-dark text-truncate">{r.studentName}</div>
                   <div className="text-muted" style={{ fontSize: '0.74rem' }}>
-                    {r.studentId} · {r.roomNumber} · {r.department}
+                    {r.studentId} | {r.roomNumber} | {r.department}
                   </div>
                 </div>
                 <StatusBadge status={r.status} />

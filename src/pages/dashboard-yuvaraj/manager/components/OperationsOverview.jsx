@@ -3,9 +3,9 @@ import { UserPlus, BedDouble, ArrowLeftRight } from 'lucide-react';
 import SectionCard from '../../shared/SectionCard';
 
 const RECENT_REGISTRATIONS = [
-  { id: 1, name: 'Karan Verma', course: 'B.Tech CSE • Year 2', room: 'Block A - 204', status: 'Allocated' },
-  { id: 2, name: 'Sneha Nair', course: 'B.Sc Data Science • Year 1', room: 'Block C - 112', status: 'Pending Bed' },
-  { id: 3, name: 'Rahul Iyer', course: 'MBA • Year 1', room: 'Block B - 308', status: 'Allocated' },
+  { id: 1, name: 'Karan Verma', course: 'B.Tech CSE | Year 2', room: 'Block A - 204', status: 'Allocated' },
+  { id: 2, name: 'Sneha Nair', course: 'B.Sc Data Science | Year 1', room: 'Block C - 112', status: 'Pending Bed' },
+  { id: 3, name: 'Rahul Iyer', course: 'MBA | Year 1', room: 'Block B - 308', status: 'Allocated' },
 ];
 
 const ROOM_BLOCKS = [
@@ -46,7 +46,7 @@ export default function OperationsOverview({ onNavigate }) {
                 <div>
                   <div className="mgr-item-title">{student.name}</div>
                   <div className="mgr-item-sub">
-                    {student.course} • {student.room}
+                    {student.course} | {student.room}
                   </div>
                 </div>
                 <span
@@ -76,7 +76,7 @@ export default function OperationsOverview({ onNavigate }) {
                 <div>
                   <div className="mgr-item-title">{entry.student}</div>
                   <div className="mgr-item-sub">
-                    Room {entry.room} • {entry.time}
+                    Room {entry.room} | {entry.time}
                   </div>
                 </div>
                 <span

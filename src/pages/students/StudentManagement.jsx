@@ -92,7 +92,7 @@ export default function StudentManagement({ onNotify }) {
   const columns = [
     { key: 'id', label: 'ID', render: (r) => <span className="fw-semibold text-dark">{r.id}</span> },
     { key: 'name', label: 'Student Name', render: (r) => <span className="fw-medium text-dark">{r.name}</span> },
-    { key: 'room', label: 'Room & Block', render: (r) => `${r.room} · ${r.block}` },
+    { key: 'room', label: 'Room & Block', render: (r) => `${r.room} | ${r.block}` },
     { key: 'department', label: 'Department', render: (r) => `${r.department} (${r.year})` },
     { key: 'phone', label: 'Phone', cellClassName: 'ta-tabular text-muted' },
     {
@@ -209,7 +209,7 @@ export default function StudentManagement({ onNotify }) {
                 <div>
                   <div className="fw-semibold text-dark">{row.name}</div>
                   <div className="text-muted ta-tabular" style={{ fontSize: '0.75rem' }}>
-                    {row.id} &bull; {row.course}
+                    {row.id} | {row.course}
                   </div>
                 </div>
                 <StatusBadge
@@ -218,7 +218,7 @@ export default function StudentManagement({ onNotify }) {
                 />
               </div>
               <div className="d-flex flex-wrap justify-content-between gap-2 small text-muted pt-1 border-top">
-                <span>{row.block} &bull; Room {row.room}</span>
+                <span>{row.block} | Room {row.room}</span>
                 <span className="ta-tabular">{row.phone}</span>
               </div>
               <div className="d-flex gap-2 pt-1">
@@ -321,7 +321,7 @@ export default function StudentManagement({ onNotify }) {
             <div className="small d-flex flex-column gap-2">
               <div><strong className="text-muted">Student ID:</strong> {viewStudent.id}</div>
               <div><strong className="text-muted">Room:</strong> {viewStudent.room} ({viewStudent.block})</div>
-              <div><strong className="text-muted">Department:</strong> {viewStudent.department} · {viewStudent.year}</div>
+              <div><strong className="text-muted">Department:</strong> {viewStudent.department} | {viewStudent.year}</div>
               <div><strong className="text-muted">Phone:</strong> {viewStudent.phone}</div>
               <div><strong className="text-muted">Status:</strong> <StatusBadge label={viewStudent.status} variant={viewStudent.status === 'Active' ? 'success' : 'warning'} /></div>
             </div>

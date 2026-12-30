@@ -72,11 +72,8 @@ export default function AdminRevenueCard({ buildings, rooms, beds }) {
             <h2 className="h6 fw-semibold mb-0 text-dark">Room Revenue Summary</h2>
             <p className="text-muted small mb-0">Monthly rent &amp; block-wise yield</p>
           </div>
-          <span
-            className="d-inline-flex align-items-center justify-content-center rounded-3"
-            style={{ width: '34px', height: '34px', backgroundColor: '#eff4ff', color: '#1662e8' }}
-          >
-            <IndianRupee size={16} />
+          <span className="ta-pill ta-pill-brand ta-tabular">
+            {realizationPct}% realized
           </span>
         </div>
 
@@ -134,13 +131,8 @@ export default function AdminRevenueCard({ buildings, rooms, beds }) {
                 <div className="d-flex align-items-start justify-content-between gap-2">
                   <div className="d-flex align-items-center gap-2">
                     <span
-                      className="d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0"
-                      style={{
-                        width: '32px',
-                        height: '32px',
-                        backgroundColor: '#eff4ff',
-                        color: '#1662e8',
-                      }}
+                      className="d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0 bg-light border text-muted"
+                      style={{ width: '32px', height: '32px' }}
                     >
                       <Building2 size={15} />
                     </span>

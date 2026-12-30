@@ -38,7 +38,7 @@ export default function DailyTrackingCards({ onNavigate }) {
                 <div>
                   <div className="mgr-item-title">{item.student}</div>
                   <div className="mgr-item-sub">
-                    Room {item.room} • {item.amount}
+                    Room {item.room} | {item.amount}
                   </div>
                 </div>
                 <span

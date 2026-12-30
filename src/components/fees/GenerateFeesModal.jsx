@@ -155,8 +155,8 @@ export default function GenerateFeesModal({ open, onClose, hostels = [], years =
         <div className={preview.toGenerate > 0 ? 'hf-banner-info' : 'hf-banner-warning'}>
           <div className="fw-bold mb-1">Confirmation Summary — {preview.periodLabel}</div>
           <div>
-            Eligible: <strong>{preview.targetCount.toLocaleString('en-IN')}</strong> · Skipped
-            Duplicates: <strong>{preview.alreadyGenerated.toLocaleString('en-IN')}</strong> · New
+            Eligible: <strong>{preview.targetCount.toLocaleString('en-IN')}</strong> | Skipped
+            Duplicates: <strong>{preview.alreadyGenerated.toLocaleString('en-IN')}</strong> | New
             Charges: <strong>{preview.toGenerate.toLocaleString('en-IN')}</strong>
           </div>
           {preview.toGenerate > 0 && (

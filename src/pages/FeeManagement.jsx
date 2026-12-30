@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, Download, Search, Shield } from 'lucide-react';
+import { AlertCircle, Download, Search, Info } from 'lucide-react';
 import FeeSummaryCards from '../components/fees/FeeSummaryCards';
 import FeeStructuresModal from '../components/fees/FeeStructuresModal';
 import GenerateFeesModal from '../components/fees/GenerateFeesModal';
@@ -149,6 +149,35 @@ export default function FeeManagement({ userRole = 'ADMIN', onNotify }) {
           ))}
         </div>
 
+        {/* Payment Progress Bar */}
+        {ownFee && (
+          <section className="ta-card p-3" aria-label="Payment Progress">
+            {(() => {
+              const tot = Number(ownFee.totalAmount || 0);
+              const paid = Number(ownFee.paidAmount || 0);
+              const pct = tot > 0 ? Math.min(100, Math.round((paid / tot) * 100)) : 0;
+              return (
+                <>
+                  <div className="d-flex justify-content-between align-items-center mb-2 small">
+                    <span className="fw-semibold text-dark">Payment Progress ({ownFee.billingPeriodLabel})</span>
+                    <span className="fw-semibold text-primary ta-tabular">{pct}% paid</span>
+                  </div>
+                  <div className="progress" style={{ height: '8px', backgroundColor: '#eef0f4' }}>
+                    <div
+                      className="progress-bar"
+                      role="progressbar"
+                      style={{ width: `${pct}%`, backgroundColor: pct === 100 ? '#16a34a' : '#1662e8' }}
+                      aria-valuenow={pct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    />
+                  </div>
+                </>
+              );
+            })()}
+          </section>
+        )}
+
         <div className="row g-4 align-items-start">
           <div className="col-12 col-xl-8 d-flex flex-column gap-4">
             <section className="ta-card">
@@ -170,7 +199,7 @@ export default function FeeManagement({ userRole = 'ADMIN', onNotify }) {
 
             <section className="ta-card">
               <h2 className="h6 fw-semibold text-dark mb-3">My Payment History</h2>
-              <div className="ta-table-wrap">
+              <div className="d-none d-md-block ta-table-wrap">
                 <table className="table ta-table hf-fee-table">
                   <thead>
                     <tr>
@@ -198,6 +227,33 @@ export default function FeeManagement({ userRole = 'ADMIN', onNotify }) {
                   </tbody>
                 </table>
               </div>
+
+              {/* Mobile Stacked Payment Cards */}
+              <div className="d-md-none d-flex flex-column gap-2">
+                {!ownFee?.payments?.length ? (
+                  <p className="text-center text-muted small py-3 mb-0">No payments recorded yet.</p>
+                ) : (
+                  ownFee.payments.map((p) => (
+                    <div key={p.id} className="p-3 rounded-3 border bg-white d-flex flex-column gap-2">
+                      <div className="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                          <div className="fw-semibold text-success ta-tabular">{formatINR(p.amount, 2)}</div>
+                          <div className="text-muted" style={{ fontSize: '0.75rem' }}>
+                            {formatDate(p.paymentDate)} | {String(p.paymentMode).replace('_', ' ')}
+                          </div>
+                        </div>
+                        <StatusBadge status={p.status} />
+                      </div>
+                      <div className="d-flex justify-content-between align-items-center pt-1 border-top">
+                        <span className="text-muted ta-tabular" style={{ fontSize: '0.72rem' }}>{p.transactionRef}</span>
+                        <button type="button" onClick={() => setActiveReceipt(p)} className="btn btn-sm btn-ta-outline py-1 px-2" style={{ fontSize: '0.75rem' }}>
+                          View Receipt
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
             </section>
           </div>
           <div className="col-12 col-xl-4">
@@ -220,7 +276,7 @@ export default function FeeManagement({ userRole = 'ADMIN', onNotify }) {
     return (
       <div className="hf-scope d-flex flex-column gap-4">
         <div className="hf-banner-info d-flex align-items-start gap-2">
-          <Shield size={16} className="mt-1 flex-shrink-0" />
+          <Info size={16} className="mt-1 flex-shrink-0" />
           <span>
             <strong>{hName} — Restricted Manager / Warden View:</strong> You can view assigned
             hostel fee statuses, due dates, and restriction flags only. Fee configuration, payment
@@ -245,25 +301,31 @@ export default function FeeManagement({ userRole = 'ADMIN', onNotify }) {
           ))}
         </div>
 
-        <div className="d-flex flex-wrap gap-2">
-          <div className="position-relative" style={{ maxWidth: 260 }}>
-            <Search size={14} className="position-absolute top-50 translate-middle-y ms-2 text-muted" />
-            <input
-              type="text"
-              className="form-control form-control-sm ps-4"
-              style={{ height: 36 }}
-              placeholder="Search student or room..."
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            />
+        <div className="row g-2">
+          <div className="col-12 col-sm-6 col-md-4">
+            <div className="input-group input-group-sm">
+              <span className="input-group-text bg-white border-end-0 text-muted">
+                <Search size={14} />
+              </span>
+              <input
+                type="search"
+                className="form-control border-start-0"
+                style={{ height: 36 }}
+                placeholder="Search student or room..."
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+              />
+            </div>
           </div>
-          <select className="form-select form-select-sm hf-filter-ctrl" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-            <option value="">All Statuses</option>
-            <option value="OVERDUE">Overdue</option>
-            <option value="PENDING">Pending</option>
-            <option value="PARTIALLY_PAID">Partially Paid</option>
-            <option value="PAID">Paid</option>
-          </select>
+          <div className="col-12 col-sm-6 col-md-3">
+            <select className="form-select form-select-sm" style={{ height: 36 }} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+              <option value="">All Statuses</option>
+              <option value="OVERDUE">Overdue</option>
+              <option value="PENDING">Pending</option>
+              <option value="PARTIALLY_PAID">Partially Paid</option>
+              <option value="PAID">Paid</option>
+            </select>
+          </div>
         </div>
 
         <StudentFeeTable
@@ -295,35 +357,47 @@ export default function FeeManagement({ userRole = 'ADMIN', onNotify }) {
 
       {/* Filter Bar using native CodeSpark form-select-sm controls */}
       <div className="ta-card p-3 hf-no-print">
-        <div className="d-flex flex-wrap flex-xl-nowrap align-items-center justify-content-between gap-2">
-          <div className="d-flex flex-wrap flex-xl-nowrap align-items-center gap-2 flex-grow-1 min-w-0">
-            <div className="position-relative flex-shrink-0" style={{ width: 165 }}>
-              <Search size={14} className="position-absolute top-50 translate-middle-y ms-2 text-muted" />
+        <div className="row g-2 align-items-center">
+          <div className="col-12 col-sm-6 col-lg-2">
+            <div className="input-group input-group-sm">
+              <span className="input-group-text bg-white border-end-0 text-muted">
+                <Search size={14} />
+              </span>
               <input
-                type="text"
-                className="form-control form-control-sm ps-4"
+                type="search"
+                className="form-control border-start-0"
                 style={{ height: 36 }}
                 placeholder="Search ID, name…"
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               />
             </div>
-            <select className="form-select form-select-sm hf-filter-ctrl" style={{ maxWidth: 165 }} value={periodCode} onChange={(e) => { setPeriodCode(e.target.value); setPage(1); }}>
+          </div>
+          <div className="col-6 col-sm-3 col-lg-2">
+            <select className="form-select form-select-sm" style={{ height: 36 }} value={periodCode} onChange={(e) => { setPeriodCode(e.target.value); setPage(1); }}>
               {meta.billingPeriods.map((p) => <option key={p.code} value={p.code}>{p.label}</option>)}
             </select>
-            <select className="form-select form-select-sm hf-filter-ctrl" style={{ maxWidth: 145 }} value={hostelId} onChange={(e) => { setHostelId(e.target.value); setPage(1); }}>
+          </div>
+          <div className="col-6 col-sm-3 col-lg-2">
+            <select className="form-select form-select-sm" style={{ height: 36 }} value={hostelId} onChange={(e) => { setHostelId(e.target.value); setPage(1); }}>
               <option value="">All Hostels</option>
               {meta.hostels.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
             </select>
-            <select className="form-select form-select-sm hf-filter-ctrl" style={{ maxWidth: 112 }} value={department} onChange={(e) => { setDepartment(e.target.value); setPage(1); }}>
-              <option value="">All Depts</option>
+          </div>
+          <div className="col-6 col-sm-3 col-lg-1">
+            <select className="form-select form-select-sm" style={{ height: 36 }} value={department} onChange={(e) => { setDepartment(e.target.value); setPage(1); }}>
+              <option value="">Dept</option>
               {meta.departments.map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
-            <select className="form-select form-select-sm hf-filter-ctrl" style={{ maxWidth: 108 }} value={year} onChange={(e) => { setYear(e.target.value); setPage(1); }}>
-              <option value="">All Years</option>
+          </div>
+          <div className="col-6 col-sm-3 col-lg-1">
+            <select className="form-select form-select-sm" style={{ height: 36 }} value={year} onChange={(e) => { setYear(e.target.value); setPage(1); }}>
+              <option value="">Year</option>
               {meta.years.map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
-            <select className="form-select form-select-sm hf-filter-ctrl" style={{ maxWidth: 122 }} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+          </div>
+          <div className="col-6 col-sm-3 col-lg-2">
+            <select className="form-select form-select-sm" style={{ height: 36 }} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
               <option value="">All Statuses</option>
               <option value="PAID">Paid</option>
               <option value="PARTIALLY_PAID">Partially Paid</option>
@@ -331,23 +405,25 @@ export default function FeeManagement({ userRole = 'ADMIN', onNotify }) {
               <option value="OVERDUE">Overdue</option>
               <option value="UNPAID">Unpaid</option>
             </select>
-            <select className="form-select form-select-sm hf-filter-ctrl" style={{ maxWidth: 145 }} value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+          </div>
+          <div className="col-6 col-sm-3 col-lg-2 d-flex gap-2">
+            <select className="form-select form-select-sm" style={{ height: 36 }} value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
               <option value="pending_desc">Highest Pending</option>
               <option value="pending_asc">Lowest Pending</option>
               <option value="due_asc">Due Date</option>
               <option value="name_asc">Name (A–Z)</option>
               <option value="id_asc">Student ID</option>
             </select>
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="btn btn-sm btn-ta-outline d-inline-flex align-items-center gap-1 px-2 flex-shrink-0"
+              style={{ height: 36 }}
+              title="Export CSV"
+            >
+              <Download size={14} />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="btn btn-sm btn-ta-outline d-inline-flex align-items-center gap-1 px-3 flex-shrink-0"
-            style={{ height: 36 }}
-          >
-            <Download size={14} />
-            <span>Export</span>
-          </button>
         </div>
       </div>
 

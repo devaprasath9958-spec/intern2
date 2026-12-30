@@ -32,7 +32,7 @@ export default function AllocationHistoryCard({ history }) {
                   idx < visibleHistory.length - 1 ? 'border-bottom' : ''
                 }`}
               >
-                <span className="small text-dark">{item.title}</span>
+                <span className="small text-dark">{String(item.title || '').replace(/\s*[•·]\s*/g, ' | ')}</span>
                 <div className="d-flex align-items-center gap-3 flex-shrink-0">
                   <span className={`ta-pill ${pillClass}`}>{item.action}</span>
                   <span className="text-muted ta-tabular" style={{ fontSize: '0.75rem' }}>

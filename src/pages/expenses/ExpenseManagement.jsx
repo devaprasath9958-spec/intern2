@@ -140,7 +140,7 @@ export default function ExpenseManagement({ onNotify }) {
                 <div>
                   <div className="fw-semibold text-dark">{row.title}</div>
                   <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                    {row.category} &bull; {row.date}
+                    {row.category} | {row.date}
                   </div>
                 </div>
                 <StatusBadge label={row.status} variant={row.status === 'Approved' ? 'success' : 'warning'} />

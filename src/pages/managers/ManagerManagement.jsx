@@ -111,7 +111,7 @@ export default function ManagerManagement({ onNotify }) {
                 <div>
                   <div className="fw-semibold text-dark">{row.name}</div>
                   <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                    {row.id} &bull; {row.role}
+                    {row.id} | {row.role}
                   </div>
                 </div>
                 <StatusBadge label={row.status} variant={row.status === 'Active' ? 'success' : 'neutral'} />

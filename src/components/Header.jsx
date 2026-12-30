@@ -56,10 +56,10 @@ export default function Header({
             className="d-flex align-items-center gap-2 text-muted small"
             style={{ minWidth: 0, overflow: 'hidden' }}
           >
-            <span className="text-truncate d-block" style={{ minWidth: 0, flex: '1 1 auto' }}>
+            <span className="text-truncate d-block" style={{ minWidth: 0, flex: '0 1 auto' }}>
               {subtitle}
             </span>
-            <span className="d-none d-sm-inline text-secondary flex-shrink-0">•</span>
+            <span className="d-none d-sm-inline text-secondary flex-shrink-0"> | </span>
             <span className="d-none d-sm-inline flex-shrink-0">{currentDateDisplay}</span>
           </div>
         </div>

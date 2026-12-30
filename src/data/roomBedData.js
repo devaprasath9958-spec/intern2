@@ -172,25 +172,25 @@ export const INITIAL_BEDS = [
 export const INITIAL_ALLOCATION_HISTORY = [
   {
     id: 'hist-1',
-    title: 'Rohan Verma allocated to Room B101 • Bed 1',
+    title: 'Rohan Verma allocated to Room B101 | Bed 1',
     action: 'Allocated',
     time: 'Today, 10:15 AM',
   },
   {
     id: 'hist-2',
-    title: 'Room 102 • Bed 4 marked Under Maintenance (Plumbing check)',
+    title: 'Room 102 | Bed 4 marked Under Maintenance (Plumbing check)',
     action: 'Maintenance',
     time: 'Yesterday, 4:40 PM',
   },
   {
     id: 'hist-3',
-    title: 'Divya Patel assigned to Room 202 • Bed 1',
+    title: 'Divya Patel assigned to Room 202 | Bed 1',
     action: 'Allocated',
     time: 'Dec 26, 2026',
   },
   {
     id: 'hist-4',
-    title: 'Room 101 • Bed 4 reserved for incoming transfer',
+    title: 'Room 101 | Bed 4 reserved for incoming transfer',
     action: 'Reserved',
     time: 'Dec 24, 2026',
   },

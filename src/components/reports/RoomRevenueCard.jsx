@@ -10,11 +10,10 @@ export default function RoomRevenueCard({ roomRev }) {
       <div className="mb-3">
         <h2 className="h6 fw-semibold text-dark mb-1">Room Occupancy &amp; Revenue</h2>
         <p className="text-muted small mb-0">
-          Total Rooms: <strong>{roomRev.totalRooms}</strong> · Occupied:{' '}
+          Total Rooms: <strong>{roomRev.totalRooms}</strong> | Occupied:{' '}
           <strong>
             {roomRev.occupiedRooms} ({roomRev.occupancyPct}%)
-          </strong>{' '}
-          · Available: <strong>{roomRev.availableRooms}</strong>
+          </strong>{' '} | Available: <strong>{roomRev.availableRooms}</strong>
         </p>
       </div>
 

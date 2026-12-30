@@ -30,7 +30,7 @@ export default function ReceiptPreviewPanel({ receipt }) {
           <div className="pb-2 mb-2 border-bottom">
             <div className="fw-bold text-dark small">RECEIPT #{receipt.receiptNumber}</div>
             <div className="text-muted" style={{ fontSize: '0.72rem' }}>
-              CodeSpark · HostelFlow Official Fee Receipt
+              CodeSpark | HostelFlow Official Fee Receipt
             </div>
           </div>
 
@@ -64,7 +64,7 @@ export default function ReceiptPreviewPanel({ receipt }) {
           </div>
           <div className="hf-receipt-row">
             <span>Mode / Ref</span>
-            <span>{String(receipt.paymentMode).replace('_', ' ')} · {receipt.transactionRef}</span>
+            <span>{String(receipt.paymentMode).replace('_', ' ')} | {receipt.transactionRef}</span>
           </div>
           <div className="hf-receipt-row">
             <span>Payment Date</span>

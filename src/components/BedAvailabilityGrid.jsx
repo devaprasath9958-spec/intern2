@@ -1,5 +1,5 @@
 import React from 'react';
-import { BedDouble, Eye, UserPlus } from 'lucide-react';
+import { BedDouble, Eye, UserPlus, Pencil, Trash2 } from 'lucide-react';
 import { BED_STATUS } from '../data/roomBedData';
 
 const STATUS_STYLES = {
@@ -51,8 +51,11 @@ export default function BedAvailabilityGrid({
   floorsMap,
   studentsMap,
   canAllocateBeds,
+  canManageRooms = false,
   onSelectBed,
   onAllocateRoom,
+  onEditRoom,
+  onDeleteRoom,
 }) {
   const groupedFloors = React.useMemo(() => {
     const groups = new Map();
@@ -154,7 +157,7 @@ export default function BedAvailabilityGrid({
                                   Room {room.roomNumber}
                                 </h4>
                                 <div className="text-muted mt-1" style={{ fontSize: '0.78rem' }}>
-                                  {buildingName} &bull; {floorName} &bull; {room.roomType}
+                                  {buildingName} | {floorName} | {room.roomType}
                                 </div>
                               </div>
                               <span className={`${badge.className} flex-shrink-0`}>
@@ -162,17 +165,36 @@ export default function BedAvailabilityGrid({
                               </span>
                             </div>
 
-                            {/* Occupancy Count */}
-                            <div
-                              className="d-flex align-items-center justify-content-between mt-3 mb-2 pt-2 border-top"
-                              style={{ fontSize: '0.8rem' }}
-                            >
-                              <span className="fw-semibold text-dark ta-tabular">
-                                {occInRoom} / {roomBeds.length} Beds Occupied
-                              </span>
-                              <span className="text-muted ta-tabular">
-                                {availInRoom} available
-                              </span>
+                            {/* Occupancy Count + Progress Bar */}
+                            <div className="mt-3 mb-3 pt-2 border-top">
+                              <div
+                                className="d-flex align-items-center justify-content-between mb-2"
+                                style={{ fontSize: '0.8rem' }}
+                              >
+                                <span className="fw-semibold text-dark ta-tabular">
+                                  {occInRoom} / {roomBeds.length} Beds Occupied
+                                </span>
+                                <span className="text-muted ta-tabular">
+                                  {availInRoom} available
+                                </span>
+                              </div>
+                              <div className="d-flex gap-1">
+                                {roomBeds.map((bed) => {
+                                  const st = STATUS_STYLES[bed.status] || STATUS_STYLES[BED_STATUS.AVAILABLE];
+                                  return (
+                                    <div
+                                      key={`seg-${bed.id}`}
+                                      title={`Bed ${bed.bedNumber}: ${bed.status}`}
+                                      style={{
+                                        flex: 1,
+                                        height: '5px',
+                                        borderRadius: '9999px',
+                                        backgroundColor: st.dot,
+                                      }}
+                                    />
+                                  );
+                                })}
+                              </div>
                             </div>
 
                             {/* Clean Bed List */}
@@ -224,27 +246,64 @@ export default function BedAvailabilityGrid({
                           </div>
 
                           {/* Card Footer Actions */}
-                          {canAllocateBeds && (
-                            <div className="d-flex align-items-center gap-2 pt-2 border-top">
-                              <button
-                                type="button"
-                                disabled={!primaryBed}
-                                onClick={() => primaryBed && onSelectBed(primaryBed, room)}
-                                className="btn btn-ta-outline btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1"
-                                style={{ minHeight: '36px' }}
-                              >
-                                <Eye size={14} /> View Details
-                              </button>
-                              {availInRoom > 0 && (
-                                <button
-                                  type="button"
-                                  onClick={() => onAllocateRoom(room)}
-                                  className="btn btn-ta-primary btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1"
-                                  style={{ minHeight: '36px' }}
-                                >
-                                  <UserPlus size={14} /> Allocate Bed
-                                </button>
-                              )}
+                          {(canAllocateBeds || canManageRooms) && (
+                            <div className="pt-2 border-top">
+                              <div className="row g-2">
+                                {canAllocateBeds && (
+                                  <>
+                                    <div className={availInRoom > 0 ? 'col-6' : 'col-12'}>
+                                      <button
+                                        type="button"
+                                        disabled={!primaryBed}
+                                        onClick={() => primaryBed && onSelectBed(primaryBed, room)}
+                                        className="btn btn-ta-outline btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-1 text-nowrap"
+                                        style={{ minHeight: '36px' }}
+                                      >
+                                        <Eye size={14} /> View Details
+                                      </button>
+                                    </div>
+                                    {availInRoom > 0 && (
+                                      <div className="col-6">
+                                        <button
+                                          type="button"
+                                          onClick={() => onAllocateRoom(room)}
+                                          className="btn btn-ta-primary btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-1 text-nowrap"
+                                          style={{ minHeight: '36px' }}
+                                        >
+                                          <UserPlus size={14} /> Allocate Bed
+                                        </button>
+                                      </div>
+                                    )}
+                                  </>
+                                )}
+                                {canManageRooms && (
+                                  <>
+                                    <div className="col-6">
+                                      <button
+                                        type="button"
+                                        onClick={() => onEditRoom?.(room)}
+                                        className="btn btn-ta-outline btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-1 text-nowrap"
+                                        style={{ minHeight: '36px' }}
+                                      >
+                                        <Pencil size={13} /> Edit
+                                      </button>
+                                    </div>
+                                    <div className="col-6">
+                                      <button
+                                        type="button"
+                                        onClick={() => onDeleteRoom?.(room)}
+                                        title={occInRoom > 0 ? 'Cannot delete room with occupied beds' : 'Delete room'}
+                                        className={`btn btn-ta-outline btn-sm w-100 text-danger d-inline-flex align-items-center justify-content-center gap-1 text-nowrap ${
+                                          occInRoom > 0 ? 'opacity-50' : ''
+                                        }`}
+                                        style={{ minHeight: '36px' }}
+                                      >
+                                        <Trash2 size={13} /> Delete
+                                      </button>
+                                    </div>
+                                  </>
+                                )}
+                              </div>
                             </div>
                           )}
                         </article>

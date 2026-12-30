@@ -18,7 +18,7 @@ export default function PendingFeeReport({
         <div>
           <h2 className="h6 fw-semibold text-dark mb-0">Pending Fee Report</h2>
           <p className="text-muted small mb-0 ta-tabular">
-            {total.toLocaleString('en-IN')} student(s) with pending dues · Total:{' '}
+            {total.toLocaleString('en-IN')} student(s) with pending dues | Total:{' '}
             <strong className="text-danger">{formatINR(totalPendingAmount)}</strong>
           </p>
         </div>
@@ -100,7 +100,7 @@ export default function PendingFeeReport({
                 <div className="min-w-0">
                   <div className="small fw-semibold text-dark text-truncate">{r.studentName}</div>
                   <div className="text-muted" style={{ fontSize: '0.74rem' }}>
-                    {r.studentId} · {r.roomNumber} · {r.billingPeriodLabel}
+                    {r.studentId} | {r.roomNumber} | {r.billingPeriodLabel}
                   </div>
                 </div>
                 <StatusBadge status={r.status} />

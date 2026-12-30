@@ -107,7 +107,7 @@
       attachmentData: null,
       response: "IT team checked the Block B access point and scheduled a firmware upgrade for tomorrow morning.",
       respondedBy: "Ms. Kavitha Menon (Warden)",
-      respondedAt: "28 Dec 2026 · 10:15 AM",
+      respondedAt: "28 Dec 2026 | 10:15 AM",
     },
     {
       id: "CMP-1003",
@@ -125,7 +125,7 @@
       attachmentData: null,
       response: "Electrician replaced the faulty capacitor and tested the fan. Working normally now.",
       respondedBy: "Ms. Kavitha Menon (Warden)",
-      respondedAt: "27 Dec 2026 · 05:10 PM",
+      respondedAt: "27 Dec 2026 | 05:10 PM",
     },
     {
       id: "CMP-1002",
@@ -143,7 +143,7 @@
       attachmentData: null,
       response: "One extra blanket has been issued from the hostel store to Room C-105.",
       respondedBy: "Dr. Ramesh Nair (Admin)",
-      respondedAt: "27 Dec 2026 · 09:30 AM",
+      respondedAt: "27 Dec 2026 | 09:30 AM",
     },
     {
       id: "CMP-1001",
@@ -161,7 +161,7 @@
       attachmentData: null,
       response: "Plumber cleared the blocked valve on the 1st-floor pipeline. Pressure is restored.",
       respondedBy: "Dr. Ramesh Nair (Admin)",
-      respondedAt: "20 Dec 2026 · 02:40 PM",
+      respondedAt: "20 Dec 2026 | 02:40 PM",
     },
   ];
 
@@ -171,7 +171,7 @@
       audience: "staff",
       complaintId: "CMP-1005",
       message: "New Food complaint submitted by Karthik R (Room B-101).",
-      time: "29 Dec 2026 · 01:15 PM",
+      time: "29 Dec 2026 | 01:15 PM",
       read: false,
     },
     {
@@ -179,7 +179,7 @@
       audience: "staff",
       complaintId: "CMP-1004",
       message: "CMP-1004 is In Progress (assigned to Wi-Fi / IT Support).",
-      time: "28 Dec 2026 · 10:15 AM",
+      time: "28 Dec 2026 | 10:15 AM",
       read: false,
     },
     {
@@ -188,7 +188,7 @@
       studentId: "STU-101",
       complaintId: "CMP-1004",
       message: "Warden updated your Wi-Fi complaint (CMP-1004) to In Progress.",
-      time: "28 Dec 2026 · 10:15 AM",
+      time: "28 Dec 2026 | 10:15 AM",
       read: false,
     },
   ];
@@ -342,7 +342,7 @@
     h = h % 12 || 12;
     const date = `${yyyy}-${mm}-${dd}`;
     const time = `${String(h).padStart(2, "0")}:${m} ${ampm}`;
-    return { date, time, label: `${formatDate(date)} · ${time}` };
+    return { date, time, label: `${formatDate(date)} | ${time}` };
   }
 
   function nextId(list, prefix) {
@@ -789,7 +789,7 @@
             <tr>
               <td>
                 <span class="student-name">${escapeHtml(c.studentName)}</span>
-                <span class="student-sub">${escapeHtml(c.id)} · ${escapeHtml(c.studentId)}</span>
+                <span class="student-sub">${escapeHtml(c.id)} | ${escapeHtml(c.studentId)}</span>
               </td>
               <td><span class="room-chip">${escapeHtml(c.roomNumber)}</span></td>
               <td><span class="category-tag">${escapeHtml(c.category)}</span></td>
@@ -887,7 +887,7 @@
             <span class="panel-title-icon" aria-hidden="true">${ICONS.plusSquare}</span>
             <div>
               <h2 class="panel-title">Submit Complaint</h2>
-              <p class="panel-desc">Report a hostel issue (${escapeHtml(user.displayName)} &middot; Room ${escapeHtml(user.room)}).</p>
+              <p class="panel-desc">Report a hostel issue (${escapeHtml(user.displayName)} | Room ${escapeHtml(user.room)}).</p>
             </div>
           </div>
         </div>
@@ -988,7 +988,7 @@
             <p>Submit hostel complaints and track responses from the Admin / Warden.</p>
           </div>
         </div>
-        <span class="role-pill">Student Interface &middot; Room ${escapeHtml(user.room)}</span>
+        <span class="role-pill">Student Interface | Room ${escapeHtml(user.room)}</span>
       </div>
 
       ${formSection}
@@ -1213,7 +1213,7 @@
     }
 
     el.modalEyebrow.textContent = "COMPLAINT DETAILS";
-    el.modalTitle.textContent = `${c.id} · ${c.subject}`;
+    el.modalTitle.textContent = `${c.id} | ${c.subject}`;
 
     const step1 = c.status === "Pending" ? "active" : "done";
     const step2 = c.status === "In Progress" ? "active" : c.status === "Resolved" ? "done" : "";
@@ -1237,7 +1237,7 @@
       ? `
         <div class="response-box">
           <div class="response-box-meta">
-            <span>Admin / Warden Response · ${escapeHtml(c.respondedBy || "Hostel Staff")}</span>
+            <span>Admin / Warden Response | ${escapeHtml(c.respondedBy || "Hostel Staff")}</span>
             <span>${escapeHtml(c.respondedAt || "")}</span>
           </div>
           <p>${escapeHtml(c.response)}</p>
@@ -1261,7 +1261,7 @@
         <div class="detail-item"><label>Student Name</label><strong>${escapeHtml(c.studentName)}</strong></div>
         <div class="detail-item"><label>Room Number</label><strong>${escapeHtml(c.roomNumber)}</strong></div>
         <div class="detail-item"><label>Category</label><strong>${escapeHtml(c.category)}</strong></div>
-        <div class="detail-item"><label>Submitted Date</label><strong>${escapeHtml(formatDate(c.date))} · ${escapeHtml(c.time)}</strong></div>
+        <div class="detail-item"><label>Submitted Date</label><strong>${escapeHtml(formatDate(c.date))} | ${escapeHtml(c.time)}</strong></div>
       </div>
 
       <div class="detail-box">
@@ -1294,11 +1294,11 @@
     if (!c) return;
 
     el.modalEyebrow.textContent = "RESPOND TO COMPLAINT";
-    el.modalTitle.textContent = `${c.id} · ${c.studentName} (${c.roomNumber})`;
+    el.modalTitle.textContent = `${c.id} | ${c.studentName} (${c.roomNumber})`;
 
     el.modalBody.innerHTML = `
       <div class="detail-box" style="background:var(--brand-soft);border-color:var(--brand-border);">
-        <label>${escapeHtml(c.category)} · ${escapeHtml(c.subject)}</label>
+        <label>${escapeHtml(c.category)} | ${escapeHtml(c.subject)}</label>
         <p>${escapeHtml(c.description)}</p>
       </div>
 

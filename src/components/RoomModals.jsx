@@ -141,7 +141,7 @@ export function AllocateBedModal({
             ) : (
               unassignedStudents.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} ({s.studentCode} • {s.course})
+                  {s.name} ({s.studentCode} | {s.course})
                 </option>
               ))
             )}
@@ -224,8 +224,7 @@ export function AllocateBedModal({
 
         {selectedRoom && (
           <div className="p-2 px-3 rounded-2 bg-light border small text-muted">
-            Location: <strong className="text-dark">{buildingName} &bull; {floorName}</strong> &bull;
-            Facilities: {selectedRoom.facilities.join(', ') || 'Standard'}
+            Location: <strong className="text-dark">{buildingName} | {floorName}</strong> | Facilities: {selectedRoom.facilities.join(', ') || 'Standard'}
           </div>
         )}
 
@@ -329,7 +328,7 @@ export function BedDetailModal({
         <div className="p-4 d-flex flex-column gap-4 flex-grow-1">
           <div>
             <h3 className="h4 fw-bold text-dark mb-0">
-              Room {room.roomNumber} &bull; Bed {bed.bedNumber}
+              Room {room.roomNumber} | Bed {bed.bedNumber}
             </h3>
           </div>
 
@@ -363,10 +362,10 @@ export function BedDetailModal({
                 </div>
                 <div className="fw-bold text-dark">{student.name}</div>
                 <div className="small text-muted">
-                  {student.studentCode} &bull; {student.course}
+                  {student.studentCode} | {student.course}
                 </div>
                 <div className="small text-muted mt-1">
-                  Phone: {student.phone} &bull; Since {formatDisplayDate(bed.startDate)}
+                  Phone: {student.phone} | Since {formatDisplayDate(bed.startDate)}
                 </div>
               </div>
 
@@ -389,7 +388,7 @@ export function BedDetailModal({
                         const targetRoom = roomsMap[ab.roomId];
                         return (
                           <option key={ab.id} value={ab.id}>
-                            Room {targetRoom?.roomNumber} • Bed {ab.bedNumber}
+                            Room {targetRoom?.roomNumber} | Bed {ab.bedNumber}
                           </option>
                         );
                       })

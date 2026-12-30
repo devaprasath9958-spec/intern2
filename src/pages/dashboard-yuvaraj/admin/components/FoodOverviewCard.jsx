@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Utensils, CheckCircle2, Soup } from 'lucide-react';
+import { Utensils } from 'lucide-react';
 import SectionCard from '../../shared/SectionCard';
 
 const MEAL_DATA_BY_PERIOD = {
@@ -28,11 +28,10 @@ export default function FoodOverviewCard() {
     <SectionCard
       title="Food Management Overview"
       icon={Utensils}
-      iconBg="#EFF6FF"
-      iconColor="#2563EB"
       headerRight={
         <select
-          className="admin-food-select"
+          className="form-select form-select-sm"
+          style={{ width: 'auto' }}
           value={period}
           onChange={(e) => setPeriod(e.target.value)}
           aria-label="Select food overview period"
@@ -43,42 +42,19 @@ export default function FoodOverviewCard() {
         </select>
       }
     >
-      <div key={period} className="admin-food-body hms-page-enter">
-        <div className="admin-food-metric">
-          <div className="admin-food-icon-circle">
-            <Soup size={22} />
-          </div>
-          <div>
-            <div className="admin-food-label">Meals Served</div>
-            <div className="admin-food-value-lg">{current.mealsServed}</div>
-          </div>
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-1">
+        <div>
+          <div className="text-muted" style={{ fontSize: '0.78rem' }}>Meals Served</div>
+          <div className="fs-4 fw-bold text-dark ta-tabular">{current.mealsServed}</div>
         </div>
 
-        <div className="admin-food-divider" />
-
-        <div className="admin-food-menu-block">
-          <div className="admin-food-label">Today&apos;s Menu</div>
-          <div className="admin-food-menu-text">{current.menu}</div>
+        <div className="flex-grow-1" style={{ minWidth: '160px' }}>
+          <div className="text-muted" style={{ fontSize: '0.78rem' }}>Menu Summary</div>
+          <div className="small fw-semibold text-dark">{current.menu}</div>
         </div>
 
-        <span className="hms-pill hms-pill-green">
-          <CheckCircle2 size={14} />
-          <span>{current.status}</span>
-        </span>
+        <span className="ta-pill ta-pill-success">{current.status}</span>
       </div>
-
-      {/* Subtle green bottom wave matching reference */}
-      <svg
-        className="admin-food-wave"
-        viewBox="0 0 600 26"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M0,18 C140,26 290,4 450,15 C520,20 565,12 600,8 L600,26 L0,26 Z"
-          fill="#ECFDF5"
-        />
-      </svg>
     </SectionCard>
   );
 }

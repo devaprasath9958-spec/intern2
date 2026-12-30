@@ -107,7 +107,7 @@ export default function IncomeExpenseChart({
       {yoy && (
         <div className="hf-banner-info mt-3">
           <strong>Year-over-Year ({yoy.previousYear} → 2026):</strong> Previous Year Revenue{' '}
-          {formatINR(yoy.previousCollected)} · Expenses {formatINR(yoy.previousExpenses)} · Growth:{' '}
+          {formatINR(yoy.previousCollected)} | Expenses {formatINR(yoy.previousExpenses)} | Growth:{' '}
           <strong>
             {yoy.growthPct >= 0 ? '+' : ''}
             {yoy.growthPct}%

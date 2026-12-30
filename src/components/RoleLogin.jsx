@@ -30,7 +30,7 @@ export default function RoleLogin({ onLogin }) {
           <div>
             <h1 className="h5 fw-semibold mb-0 text-dark">CodeSpark Hostel</h1>
             <div className="text-muted" style={{ fontSize: '0.78rem' }}>
-              Food Management • Role-Based Sign In
+              Food Management | Role-Based Sign In
             </div>
           </div>
         </div>

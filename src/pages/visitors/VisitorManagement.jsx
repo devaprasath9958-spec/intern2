@@ -192,7 +192,7 @@ export default function VisitorManagement({ currentUser, onNotify }) {
                   <div>
                     <div className="fw-semibold text-dark">{r.name}</div>
                     <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                      {r.relation} &bull; Visiting {r.student} ({r.room})
+                      {r.relation} | Visiting {r.student} ({r.room})
                     </div>
                   </div>
                   <StatusBadge

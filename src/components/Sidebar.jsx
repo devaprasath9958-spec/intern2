@@ -98,25 +98,37 @@ export default function Sidebar({
         className={`ta-sidebar ${isCollapsed ? 'collapsed' : ''} ${isMobileOpen ? 'mobile-open' : ''}`}
       >
         <div className="ta-sidebar-brand">
-          <div className="d-flex align-items-center gap-2">
-            <div className="ta-brand-badge">
-              <UtensilsCrossed size={18} />
-            </div>
-            {!isCollapsed && (
-              <span className="fs-5 fw-semibold text-dark" style={{ letterSpacing: '-0.02em' }}>
-                CodeSpark
-              </span>
-            )}
-          </div>
-          {!isCollapsed && (
+          {!isCollapsed ? (
+            <>
+              <div className="d-flex align-items-center gap-2">
+                <div className="ta-brand-badge">
+                  <UtensilsCrossed size={18} />
+                </div>
+                <span className="fs-5 fw-semibold text-dark" style={{ letterSpacing: '-0.02em' }}>
+                  CodeSpark
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={onToggleCollapse}
+                className="btn btn-sm btn-light bg-transparent border-0 d-none d-lg-inline-flex align-items-center justify-content-center text-muted flex-shrink-0"
+                style={{ width: '34px', height: '34px', borderRadius: '8px' }}
+                title="Close sidebar"
+                aria-label="Close sidebar"
+              >
+                <PanelLeftClose size={18} />
+              </button>
+            </>
+          ) : (
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="ta-icon-square-btn d-none d-lg-inline-flex flex-shrink-0"
-              style={{ width: '34px', height: '34px' }}
-              aria-label="Collapse sidebar"
+              className="btn btn-sm btn-light bg-transparent border-0 d-none d-lg-inline-flex align-items-center justify-content-center text-muted"
+              style={{ width: '38px', height: '38px', borderRadius: '8px' }}
+              title="Open sidebar"
+              aria-label="Open sidebar"
             >
-              <PanelLeftClose size={17} />
+              <PanelLeftOpen size={19} />
             </button>
           )}
           <button
@@ -129,22 +141,8 @@ export default function Sidebar({
           </button>
         </div>
 
-        {isCollapsed && (
-          <div className="d-none d-lg-flex justify-content-center pt-3">
-            <button
-              type="button"
-              onClick={onToggleCollapse}
-              className="ta-icon-square-btn"
-              style={{ width: '36px', height: '36px' }}
-              aria-label="Expand sidebar"
-            >
-              <PanelLeftOpen size={17} />
-            </button>
-          </div>
-        )}
-
         <div className="ta-sidebar-nav-wrap ta-scrollbar">
-          <div className="ta-menu-label">{isCollapsed ? '•••' : 'Menu'}</div>
+          <div className="ta-menu-label">{isCollapsed ? '...' : 'Menu'}</div>
 
           <nav className="d-flex flex-column">
             {visibleItems.map((item) => {
