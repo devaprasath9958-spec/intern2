@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
-  base: '/internship-hostel-m-project/',
+  base: '/intern2/',
   plugins: [react()],
   cacheDir: path.join(os.tmpdir(), 'codespark-vite-cache'),
 });
